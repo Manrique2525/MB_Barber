@@ -862,6 +862,38 @@ export interface CustomerDashboardProps extends SharedProps {
     accountNotice: string;
 }
 
+export type CustomerLoyaltyStatus =
+    'ready' | 'no_card' | 'no_account' | 'program_inactive' | 'unavailable';
+
+export interface CustomerLoyaltySummary {
+    available_points: number;
+    expiring_points: number;
+    nearest_expiration_date: string | null;
+    historical_points: number;
+    expired_points: number;
+    reverted_points: number;
+}
+
+export interface CustomerLoyaltyMovement {
+    date: string;
+    type: string;
+    description: string;
+    credited_points: number;
+    debited_points: number;
+    status: string;
+}
+
+export interface CustomerLoyaltyPayload {
+    status: CustomerLoyaltyStatus;
+    program: {
+        name: string;
+        active: boolean;
+    } | null;
+    summary: CustomerLoyaltySummary | null;
+    history: Paginated<CustomerLoyaltyMovement>;
+    notice: string;
+}
+
 export interface CustomerShopProps extends Omit<SharedProps, 'tenant'> {
     tenant: {
         name: string;
@@ -877,6 +909,7 @@ export interface CustomerShopProps extends Omit<SharedProps, 'tenant'> {
         issued_at: string | null;
     } | null;
     loyaltyNotice: string;
+    loyalty: CustomerLoyaltyPayload;
 }
 
 export interface ServicesIndexProps extends SharedProps {

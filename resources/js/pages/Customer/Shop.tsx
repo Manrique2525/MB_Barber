@@ -1,8 +1,15 @@
+import CustomerLoyalty from '@/components/customer/CustomerLoyalty';
 import CustomerLayout from '@/layouts/CustomerLayout';
 import type { CustomerShopProps } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 
-export default function CustomerShop({ tenant, profile, card, loyaltyNotice }: CustomerShopProps) {
+export default function CustomerShop({
+    tenant,
+    profile,
+    card,
+    loyaltyNotice,
+    loyalty,
+}: CustomerShopProps) {
     return (
         <CustomerLayout>
             <Head title={`Mi perfil en ${tenant.name}`} />
@@ -80,6 +87,21 @@ export default function CustomerShop({ tenant, profile, card, loyaltyNotice }: C
                         </div>
                     </section>
                 </div>
+
+                <section className="mt-10" aria-labelledby="customer-loyalty-title">
+                    <div className="mb-4">
+                        <p className="text-xs leading-5 font-medium tracking-[0.04em] text-brand-600 uppercase dark:text-brand-400">
+                            Lealtad
+                        </p>
+                        <h2
+                            id="customer-loyalty-title"
+                            className="mt-1 text-xl font-semibold text-gray-800 dark:text-white/90"
+                        >
+                            Mis puntos
+                        </h2>
+                    </div>
+                    <CustomerLoyalty loyalty={loyalty} />
+                </section>
             </div>
         </CustomerLayout>
     );
