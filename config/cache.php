@@ -17,6 +17,8 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
+    'schedule_store' => env('SCHEDULE_CACHE_STORE', env('SCHEDULE_CACHE_DRIVER')),
+
     /*
     |--------------------------------------------------------------------------
     | Cache Stores

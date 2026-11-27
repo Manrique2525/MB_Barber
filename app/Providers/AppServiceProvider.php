@@ -17,7 +17,11 @@ use App\Policies\LoyaltyCardPolicy;
 use App\Policies\LoyaltyProgramPolicy;
 use App\Services\Agenda\BookingSettingsResolver;
 use App\Services\Loyalty\LoyaltyLedgerExpiryProcessor;
+use App\Support\Loyalty\ArtisanLoyaltyExpiryCommandInvoker;
 use App\Support\Loyalty\D05PendingPointsCalculator;
+use App\Support\Loyalty\DatabaseLoyaltyExpiryTenantSource;
+use App\Support\Loyalty\LoyaltyExpiryCommandInvoker;
+use App\Support\Loyalty\LoyaltyExpiryTenantSource;
 use App\Support\Loyalty\LoyaltyLotExpiryProcessor;
 use App\Support\Loyalty\PointsCalculator;
 use App\Support\LoyaltyCardValidationLimiter;
@@ -36,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(BookingSettingsResolver::class);
         $this->app->bind(PointsCalculator::class, D05PendingPointsCalculator::class);
         $this->app->bind(LoyaltyLotExpiryProcessor::class, LoyaltyLedgerExpiryProcessor::class);
+        $this->app->bind(LoyaltyExpiryTenantSource::class, DatabaseLoyaltyExpiryTenantSource::class);
+        $this->app->bind(LoyaltyExpiryCommandInvoker::class, ArtisanLoyaltyExpiryCommandInvoker::class);
     }
 
     public function boot(): void

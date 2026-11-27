@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Scheduling\LoyaltyExpirySchedule;
 use App\Http\Middleware\Customer\AuthenticateCustomer;
 use App\Http\Middleware\Customer\EnsureCustomerAccount;
 use App\Http\Middleware\Customer\RedirectIfCustomerAuthenticated;
@@ -16,6 +17,7 @@ use App\Http\Middleware\Platform\RejectContaminatedPlatformSession;
 use App\Http\Middleware\Platform\StartPlatformSession;
 use App\Http\Middleware\Platform\ValidatePlatformCsrfToken;
 use App\Http\Middleware\ResolveTenant;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -66,6 +68,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(AuthenticatesRequests::class, ResolveTenant::class);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, StartPlatformSession::class);
         $middleware->prependToPriorityList(StartPlatformSession::class, RejectContaminatedPlatformSession::class);
+    })
+    ->withSchedule(function (Schedule $schedule): void {
+        LoyaltyExpirySchedule::register($schedule);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
