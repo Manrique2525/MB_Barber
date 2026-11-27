@@ -1,0 +1,6 @@
+﻿# Secretos locales de integración Docker (NO versionar)
+.env
+*.secret
+*.key
+*.pem
+*.log

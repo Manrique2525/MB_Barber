@@ -1,0 +1,109 @@
+{
+  "block": "owner-beta",
+  "login": {
+    "href": "http://127.0.0.1:8010/app/beta",
+    "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Beta. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIV"
+  },
+  "nav": [
+    {
+      "name": "dashboard",
+      "href": "http://127.0.0.1:8010/app/beta",
+      "title": "Resumen | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Beta. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\nOwner · MXN · Operación centralizada\n\nESTADO\n\nInformación real y estados explícitos\n\nINDICADORES PREPARADOS\n\nVentas\nCitas\nClientes\nBarberos\nServicios\nActividad reciente\n\nCONTEXTO OPERATIVO\n\nSUCURSALES\n\n2\n\nRegistradas en el espacio\n\n"
+    },
+    {
+      "name": "branches",
+      "href": "http://127.0.0.1:8010/app/beta/branches",
+      "title": "Sucursales | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nOPERACIÓN\n\nSucursales\n\nAdministra los puntos de atención de este tenant. Los nombres son únicos dentro de la barbería.\n\nNueva sucursal\nNOMBRE\tDIRECCIÓN\tTELÉFONO\tESTADO\tACCIONES\nSucursal Centro Beta\tAv. Beta 200\t5550002001\tActivo\t\nEditar\nEliminar\n\nSucursal QA-ENTREGA-2.9 Beta\tCalle QA Beta 1\t5550000092\tActivo\t\nEditar\nEliminar"
+    },
+    {
+      "name": "customers",
+      "href": "http://127.0.0.1:8010/app/beta/customers",
+      "title": "Clientes | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nOPERACIÓN\n\nClientes\n\nPerfiles pertenecientes a este tenant. Correo y teléfono se normalizan, pero no se comparten entre barberías.\n\nNuevo cliente\nBuscar\nCLIENTE\tCONTACTO\tUSUARIO VINCULADO\tESTADO\tACCIONES\n\nBeto Ruiz QA-ENTREGA-2.9\nDesde 2026-11-23\n\t\nbeto.qa29.beta@demo.test\n5552222001\n\t—\tActivo\t\nEditar\nEliminar"
+    },
+    {
+      "name": "services",
+      "href": "http://127.0.0.1:8010/app/beta/services",
+      "title": "Servicios | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nCATÁLOGO\n\nServicios\n\nPrecios en la moneda del tenant, almacenados como enteros en unidades menores. El impuesto se considera incluido por defecto.\n\nNuevo servicio\nSERVICIO\tDURACIÓN\tPRECIO\tIMPUESTO\tESTADO\tACCIONES\n\nCorte beta QA-ENTREGA-2.9\nServicio demo Beta\n\t30 min\tMXN 160.00\tIncluido\tActivo\t\nEditar\nEliminar"
+    },
+    {
+      "name": "barbers",
+      "href": "http://127.0.0.1:8010/app/beta/barbers",
+      "title": "Barberos | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nOPERACIÓN\n\nBarberos\n\nPerfiles de barbero del tenant. La asociación con una cuenta de usuario es opcional y la activación se controla a nivel de perfil.\n\nNuevo barbero\nTodos\nActivos\nInactivos\nFiltrar\nBARBERO\tCONTACTO\tUSUARIO VINCULADO\tESTADO\tACCIONES\n\nMario D?az QA-ENTREGA-2.9\nDesde 2026-11-23\n\t\nmario.qa29.beta@demo.test\n5554444001\n\t—\tActivo\t\nVer\nEditar\nDesactivar\nEliminar"
+    },
+    {
+      "name": "settings",
+      "href": "http://127.0.0.1:8010/app/beta/settings",
+      "title": "Configuración del tenant | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nESPACIO ACTIVO\n\nConfiguración del tenant\n\nEl nombre y la dirección pública son editables. Los slugs anteriores se conservan como alias y redirigen a la dirección vigente.\n\nDATOS GENERALES\n\nIdentidad del tenant\nNOMBRE\nSLUG PÚBLICO\nMinúsculas, números y guiones. El cambio conserva el slug anterior como alias.\nGuardar cambios\n\nMONEDA\n\nMXN\n\nEscala 2. Los importes se almacenan en unidades menores.\n\nHISTORIAL DE SLUGS\n\n/beta\nCURRENT"
+    },
+    {
+      "name": "audit",
+      "href": "http://127.0.0.1:8010/app/beta/audit",
+      "title": "Auditoría | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nSEGURIDAD\n\nAuditoría\n\nEventos registrados del espacio con filtros y paginación. La vista es de solo lectura y no expone información sensible.\n\nMÓDULO\nTodos\nauth\nACCIÓN\nTodas\nauth.login.succeeded\nRESULTADO\nTodos\nÉxito\nFallo\nBloqueado\nSolicitado\nUSUARIO\nTodos\nOwner Beta (owner@beta.test)\nDESDE\nHASTA\nAplicar filtros\nLimpiar\nFECHA\tRESUMEN\tMÓDULO / ACCIÓN\tUSUARIO\tRESULTADO\n2026-11-23 14:29:35\t\nInicio de sesión exitoso\n\t\nauth\nauth.login.succeede"
+    }
+  ],
+  "cross": [
+    {
+      "name": "alfa-dashboard",
+      "type": "GET",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n    \"line\": 1448,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\helpers.php\",\n            \"line\": 67,\n            \"function\": \"abo"
+    },
+    {
+      "name": "alfa-branch-edit",
+      "type": "GET",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/branches/01M7ZV6RWMPNRWJEWGHKG17MPS/edit",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n    \"line\": 1448,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\helpers.php\",\n            \"line\": 67,\n            \"function\": \"abo"
+    },
+    {
+      "name": "alfa-service-edit",
+      "type": "GET",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/services/01M84BM57MXVSSGWHYR36NT10S/edit",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n    \"line\": 1448,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\helpers.php\",\n            \"line\": 67,\n            \"function\": \"abo"
+    },
+    {
+      "name": "alfa-customer-edit",
+      "type": "GET",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/customers/01M84BM5855KYM3CDTF47JSDXR/edit",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n    \"line\": 1448,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\helpers.php\",\n            \"line\": 67,\n            \"function\": \"abo"
+    },
+    {
+      "name": "alfa-barber-edit",
+      "type": "GET",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/barbers/01M84BM58QRATJTNJ5V5D85634/edit",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n    \"line\": 1448,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\helpers.php\",\n            \"line\": 67,\n            \"function\": \"abo"
+    },
+    {
+      "name": "alfa-branch-update",
+      "type": "PUT",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/branches/01M7ZV6RWMPNRWJEWGHKG17MPS",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n    \"line\": 1448,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\helpers.php\",\n            \"line\": 67,\n            \"function\": \"abo"
+    },
+    {
+      "name": "alfa-service-update",
+      "type": "PUT",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/services/01M84BM57MXVSSGWHYR36NT10S",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Application.php\",\n    \"line\": 1448,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\helpers.php\",\n            \"line\": 67,\n            \"function\": \"abo"
+    }
+  ],
+  "crud": {
+    "branchCreate": {
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/beta/branches",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    }
+  }
+}

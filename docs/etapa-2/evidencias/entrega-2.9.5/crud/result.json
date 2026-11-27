@@ -1,0 +1,41 @@
+{
+  "block": "crud-extra",
+  "ops": [
+    {
+      "name": "branch-edit",
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/alfa/branches",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    },
+    {
+      "name": "customer-edit",
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/alfa/customers",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    },
+    {
+      "name": "service-edit",
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/alfa/services",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    },
+    {
+      "name": "barber-edit",
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/alfa/barbers",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    },
+    {
+      "name": "barber-toggle",
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/alfa/barbers",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    },
+    {
+      "name": "barber-toggle-back",
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/alfa/barbers",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    }
+  ]
+}

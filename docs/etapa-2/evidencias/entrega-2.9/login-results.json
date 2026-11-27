@@ -1,0 +1,38 @@
+[
+  {
+    "role": "Owner",
+    "tenant": "Barber?a Alfa",
+    "email": "owner@demo.test",
+    "path": "/app/alfa",
+    "href": "http://127.0.0.1:8010/app/alfa",
+    "logout": "/",
+    "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Alfa. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\nOwner · MXN · Operación centralizada\n\nESTADO\n\nInformación real y estados explícitos\n\nINDICADORES PREPARADOS\n\nVentas\nCitas\nClientes\nB"
+  },
+  {
+    "role": "Admin",
+    "tenant": "Barber?a Alfa",
+    "email": "admin@demo.test",
+    "path": "/app/alfa",
+    "href": "http://127.0.0.1:8010/app/alfa",
+    "logout": "/",
+    "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nAdmin · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Alfa. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\nAdmin · MXN · Operación centralizada\n\nESTADO\n\nInformación real y estados explícitos\n\nINDICADORES PREPARADOS\n\nVentas\nCitas\nClientes\nB"
+  },
+  {
+    "role": "Staff",
+    "tenant": "Barber?a Alfa",
+    "email": "staff@demo.test",
+    "path": "/app/alfa",
+    "href": "http://127.0.0.1:8010/app/alfa",
+    "logout": "/",
+    "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nStaff · MXN\n\nResumen\nSucursales\nClientes\nServicios\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Alfa. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\nStaff · MXN · Operación centralizada\n\nESTADO\n\nInformación real y estados explícitos\n\nINDICADORES PREPARADOS\n\nVentas\nCitas\nClientes\nBarberos\nServicios\nA"
+  },
+  {
+    "role": "Owner",
+    "tenant": "Barber?a Beta",
+    "email": "owner@beta.test",
+    "path": "/app/beta",
+    "href": "http://127.0.0.1:8010/app/beta",
+    "logout": "/",
+    "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\n/beta\n\nBARBER?A BETA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Beta. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Beta\n\nOwner · MXN · Operación centralizada\n\nESTADO\n\nInformación real y estados explícitos\n\nINDICADORES PREPARADOS\n\nVentas\nCitas\nClientes\nB"
+  }
+]

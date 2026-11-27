@@ -1,0 +1,97 @@
+{
+  "block": "staff-alfa",
+  "login": {
+    "href": "http://127.0.0.1:8010/app/alfa",
+    "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nStaff · MXN\n\nResumen\nSucursales\nClientes\nServicios\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Alfa. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\nS"
+  },
+  "nav": [
+    {
+      "name": "dashboard",
+      "href": "http://127.0.0.1:8010/app/alfa",
+      "title": "Resumen | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nStaff · MXN\n\nResumen\nSucursales\nClientes\nServicios\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Alfa. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\nStaff · MXN · Operación centralizada\n\nESTADO\n\nInformación real y estados explícitos\n\nINDICADORES PREPARADOS\n\nVentas\nCitas\nClientes\nBarberos\nServicios\nActividad reciente\n\nCONTEXTO OPERATIVO\n\nSUCURSALES\n\n3\n\nRegistradas en el espacio\n\nMIEMBROS ACTIVOS\n\n3"
+    },
+    {
+      "name": "branches",
+      "href": "http://127.0.0.1:8010/app/alfa/branches",
+      "title": "Sucursales | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nStaff · MXN\n\nResumen\nSucursales\nClientes\nServicios\nConfiguración\nSalir\n\nOPERACIÓN\n\nSucursales\n\nAdministra los puntos de atención de este tenant. Los nombres son únicos dentro de la barbería.\n\nNOMBRE\tDIRECCIÓN\tTELÉFONO\tESTADO\tACCIONES\nQA-2.9.5 Sucursal Alfa\tDir QA 295\t5552950001\tActivo\t\n\nSucursal Centro Alfa\tAv. Central 100\t5550001001\tActivo\t\n\nSucursal QA-ENTREGA-2.9 Alfa\tCalle QA Alfa 1\t5550000091\tActivo\t"
+    },
+    {
+      "name": "customers",
+      "href": "http://127.0.0.1:8010/app/alfa/customers",
+      "title": "Clientes | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nStaff · MXN\n\nResumen\nSucursales\nClientes\nServicios\nConfiguración\nSalir\n\nOPERACIÓN\n\nClientes\n\nPerfiles pertenecientes a este tenant. Correo y teléfono se normalizan, pero no se comparten entre barberías.\n\nNuevo cliente\nBuscar\nCLIENTE\tCONTACTO\tUSUARIO VINCULADO\tESTADO\tACCIONES\n\nClienteQA295 Alfa\nDesde 2026-11-23\n\t\nqa295.alfa.customer@demo.test\n5552951001\n\t—\tActivo\t\nEditar\n\n\nAna L?pez QA-ENTREGA-2.9\nDesde 2026-11-23\n\t\nana.qa29.alfa@demo.test\n5551111001\n\t—\tActivo\t\nEditar"
+    },
+    {
+      "name": "services",
+      "href": "http://127.0.0.1:8010/app/alfa/services",
+      "title": "Servicios | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nStaff · MXN\n\nResumen\nSucursales\nClientes\nServicios\nConfiguración\nSalir\n\nCATÁLOGO\n\nServicios\n\nPrecios en la moneda del tenant, almacenados como enteros en unidades menores. El impuesto se considera incluido por defecto.\n\nSERVICIO\tDURACIÓN\tPRECIO\tIMPUESTO\tESTADO\tACCIONES\n\nCorte cl?sico QA-ENTREGA-2.9\nServicio demo Alfa\n\t30 min\tMXN 150.00\tIncluido\tActivo\t\n\n\nServicio QA-2.9.5 Alfa\nQA\n\t30 min\tMXN 120.00\tIncluido\tActivo\t"
+    },
+    {
+      "name": "barbers",
+      "href": "http://127.0.0.1:8010/app/alfa/barbers",
+      "title": "Error 403 | MB Barber",
+      "body": "﻿\nSaltar al contenido\nMB Barber\nInicio\nIniciar sesión\n\nERROR 403\n\nAcceso restringido.\n\nNo tienes permiso para abrir esta sección.\n\nVolver al inicio\n→\n\nMB Barber\n\nPlataforma SaaS para la administración integral de barberías: operación, equipo, clientes y experiencia en un solo lugar.\n\nProducto en evolución activa. Las capacidades se comunican con transparencia según su estado de implementación y validación.\n\nNAVEGACIÓN\n\nFuncionalidades\nBeneficios\nPlanes\nPreguntas frecuentes\nIniciar sesión\n\nCONTACTO\n\nAcceso por credenciales autorizadas\nSoporte a través del administrador de tu barbería\ncontacto@m"
+    },
+    {
+      "name": "settings",
+      "href": "http://127.0.0.1:8010/app/alfa/settings",
+      "title": "Configuración del tenant | MB Barber",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nStaff · MXN\n\nResumen\nSucursales\nClientes\nServicios\nConfiguración\nSalir\n\nESPACIO ACTIVO\n\nConfiguración del tenant\n\nEl nombre y la dirección pública son editables. Los slugs anteriores se conservan como alias y redirigen a la dirección vigente.\n\nDATOS GENERALES\n\nBarber?a Alfa\n\n/alfa\n\nNo tienes permiso para modificar la configuración.\n\nMONEDA\n\nMXN\n\nEscala 2. Los importes se almacenan en unidades menores.\n\nHISTORIAL DE SLUGS\n\n/alfa\nCURRENT"
+    },
+    {
+      "name": "audit",
+      "href": "http://127.0.0.1:8010/app/alfa/audit",
+      "title": "Error 403 | MB Barber",
+      "body": "﻿\nSaltar al contenido\nMB Barber\nInicio\nIniciar sesión\n\nERROR 403\n\nAcceso restringido.\n\nNo tienes permiso para abrir esta sección.\n\nVolver al inicio\n→\n\nMB Barber\n\nPlataforma SaaS para la administración integral de barberías: operación, equipo, clientes y experiencia en un solo lugar.\n\nProducto en evolución activa. Las capacidades se comunican con transparencia según su estado de implementación y validación.\n\nNAVEGACIÓN\n\nFuncionalidades\nBeneficios\nPlanes\nPreguntas frecuentes\nIniciar sesión\n\nCONTACTO\n\nAcceso por credenciales autorizadas\nSoporte a través del administrador de tu barbería\ncontacto@m"
+    }
+  ],
+  "checks": [
+    {
+      "type": "audit-get",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/audit",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 777,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 72"
+    },
+    {
+      "type": "barbers-get",
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/barbers",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 777,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 72"
+    }
+  ],
+  "crud": {
+    "customerCreate": {
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/alfa/customers",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    },
+    "customerEdit": {
+      "status": 200,
+      "url": "http://127.0.0.1:8010/app/alfa/customers",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n            content=\"Base técnica de MB Barber, un sistema para la administración integral de barberías.\"\n        >\n\n        <title inertia>MB Barber</title>\n\n        <link rel=\"preload\" as=\"style\" href=\"http://127.0.0.1:8010/build/assets/app-DmI0rbE"
+    },
+    "branchCreate": {
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/branches",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 777,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 72"
+    },
+    "serviceCreate": {
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/services",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 777,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 72"
+    },
+    "barberCreate": {
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/barbers",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 777,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 72"
+    },
+    "settingsUpdate": {
+      "status": 403,
+      "url": "http://127.0.0.1:8010/app/alfa/settings",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n    \"line\": 777,\n    \"trace\": [\n        {\n            \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Exceptions\\\\Handler.php\",\n            \"line\": 72"
+    }
+  }
+}

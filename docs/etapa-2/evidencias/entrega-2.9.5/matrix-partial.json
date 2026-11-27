@@ -1,0 +1,208 @@
+{
+  "ownerAlfa": {
+    "login": {
+      "href": "http://127.0.0.1:8010/app/alfa",
+      "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Alfa. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\nOwner · MXN · Operación centrali"
+    },
+    "pages": {
+      "dashboard": {
+        "href": "http://127.0.0.1:8010/app/alfa",
+        "title": "Resumen | MB Barber",
+        "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nPANEL DEL ESPACIO\n\nResumen de la operación\n\nVista general de Barber?a Alfa. Las métricas muestran datos reales disponibles y estados claros cuando un módulo o dato aún no existe.\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\nOwner · MXN · Operación centralizada\n\nESTADO\n\nInformación real y estados explícitos\n\nINDICADORES PREPARADOS\n\nVentas\nCitas\nClientes\nB"
+      },
+      "branches": {
+        "href": "http://127.0.0.1:8010/app/alfa/branches",
+        "title": "Sucursales | MB Barber",
+        "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nOPERACIÓN\n\nSucursales\n\nAdministra los puntos de atención de este tenant. Los nombres son únicos dentro de la barbería.\n\nNueva sucursal\nNOMBRE\tDIRECCIÓN\tTELÉFONO\tESTADO\tACCIONES\nSucursal Centro Alfa\tAv. Central 100\t5550001001\tActivo\t\nEditar\nEliminar\n\nSucursal QA-ENTREGA-2.9 Alfa\tCalle QA Alfa 1\t5550000091\tActivo\t\nEditar\nEliminar"
+      },
+      "customers": {
+        "href": "http://127.0.0.1:8010/app/alfa/customers",
+        "title": "Clientes | MB Barber",
+        "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nOPERACIÓN\n\nClientes\n\nPerfiles pertenecientes a este tenant. Correo y teléfono se normalizan, pero no se comparten entre barberías.\n\nNuevo cliente\nBuscar\nCLIENTE\tCONTACTO\tUSUARIO VINCULADO\tESTADO\tACCIONES\n\nAna L?pez QA-ENTREGA-2.9\nDesde 2026-11-23\n\t\nana.qa29.alfa@demo.test\n5551111001\n\t—\tActivo\t\nEditar\nEliminar"
+      },
+      "services": {
+        "href": "http://127.0.0.1:8010/app/alfa/services",
+        "title": "Servicios | MB Barber",
+        "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nCATÁLOGO\n\nServicios\n\nPrecios en la moneda del tenant, almacenados como enteros en unidades menores. El impuesto se considera incluido por defecto.\n\nNuevo servicio\nSERVICIO\tDURACIÓN\tPRECIO\tIMPUESTO\tESTADO\tACCIONES\n\nCorte cl?sico QA-ENTREGA-2.9\nServicio demo Alfa\n\t30 min\tMXN 150.00\tIncluido\tActivo\t\nEditar\nEliminar"
+      },
+      "barbers": {
+        "href": "http://127.0.0.1:8010/app/alfa/barbers",
+        "title": "Barberos | MB Barber",
+        "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nOPERACIÓN\n\nBarberos\n\nPerfiles de barbero del tenant. La asociación con una cuenta de usuario es opcional y la activación se controla a nivel de perfil.\n\nNuevo barbero\nTodos\nActivos\nInactivos\nFiltrar\nBARBERO\tCONTACTO\tUSUARIO VINCULADO\tESTADO\tACCIONES\n\nLuis P?rez QA-ENTREGA-2.9\nDesde 2026-11-23\n\t\nluis.qa29.alfa@demo.test\n5553333001\n\t—\tActivo\t\n"
+      },
+      "settings": {
+        "href": "http://127.0.0.1:8010/app/alfa/settings",
+        "title": "Configuración del tenant | MB Barber",
+        "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nESPACIO ACTIVO\n\nConfiguración del tenant\n\nEl nombre y la dirección pública son editables. Los slugs anteriores se conservan como alias y redirigen a la dirección vigente.\n\nDATOS GENERALES\n\nIdentidad del tenant\nNOMBRE\nSLUG PÚBLICO\nMinúsculas, números y guiones. El cambio conserva el slug anterior como alias.\nGuardar cambios\n\nMONEDA\n\nMXN\n\nEsca"
+      },
+      "audit": {
+        "href": "http://127.0.0.1:8010/app/alfa/audit",
+        "title": "Auditoría | MB Barber",
+        "body": "﻿\nMB Barber\n\nESPACIO ACTIVO\n\nBarber?a Alfa\n\n/alfa\n\nBARBER?A ALFA\n\nOwner · MXN\n\nResumen\nSucursales\nClientes\nBarberos\nServicios\nAuditoría\nConfiguración\nSalir\n\nSEGURIDAD\n\nAuditoría\n\nEventos registrados del espacio con filtros y paginación. La vista es de solo lectura y no expone información sensible.\n\nMÓDULO\nTodos\nauth\nACCIÓN\nTodas\nauth.login.succeeded\nRESULTADO\nTodos\nÉxito\nFallo\nBloqueado\nSolicitado\nUSUARIO\nTodos\nOwner Demo (owner@demo.test)\nDESDE\nHASTA\nAplicar filtros\nLimpiar\nFECHA\tRESUMEN\tMÓDULO"
+      }
+    },
+    "consoleErrors": [],
+    "lastResponses": [
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Wordmark-LxCeULIi.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/favicon.ico",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/StatusBadge-Dea94N-D.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/app/alfa/services",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/app-DmI0rbEE.css",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/app-CEDPihZY.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Index-BLMKKbLm.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/DeleteButton-BiDYrmiR.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Pagination-flK1KC0D.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/AppLayout-BTte0FQD.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Wordmark-LxCeULIi.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/favicon.ico",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/StatusBadge-Dea94N-D.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/app/alfa/barbers",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/app-DmI0rbEE.css",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/app-CEDPihZY.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Index-Blzf6xJT.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Pagination-flK1KC0D.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/DeleteButton-BiDYrmiR.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Wordmark-LxCeULIi.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/AppLayout-BTte0FQD.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/favicon.ico",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/StatusBadge-Dea94N-D.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/app/alfa/settings",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/app-DmI0rbEE.css",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/app-CEDPihZY.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Settings-TtoeTIIZ.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/AppLayout-BTte0FQD.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/FormField-BftzjoHs.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Wordmark-LxCeULIi.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/favicon.ico",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/app/alfa/audit",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/app-DmI0rbEE.css",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/app-CEDPihZY.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Index-DlT0jLir.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Wordmark-LxCeULIi.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/AppLayout-BTte0FQD.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/build/assets/Pagination-flK1KC0D.js",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8010/favicon.ico",
+        "status": 200
+      },
+      {
+        "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBmaWxsPSIjZmZmZmZmIiBkPSJNMjAgM2gtMVYxaC0ydjJIN1YxSDV2Mkg0Yy0xLjEgMC0yIC45LTIgMnYxNmMwIDEuMS45IDIgMiAyaDE2YzEuMSAwIDItLjkgMi0yVjVjMC0xLjEtLjktMi0yLTJ6bTAgMThINFY4aDE2djEzeiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0wIDBoMjR2MjRIMHoiLz48L3N2Zz4=",
+        "status": 200
+      }
+    ]
+  }
+}

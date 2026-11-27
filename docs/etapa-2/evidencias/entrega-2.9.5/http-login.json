@@ -1,0 +1,26 @@
+[
+  {
+    "email": "owner@demo.test",
+    "role": "Owner",
+    "login": 419,
+    "loc": null
+  },
+  {
+    "email": "admin@demo.test",
+    "role": "Admin",
+    "login": 419,
+    "loc": null
+  },
+  {
+    "email": "staff@demo.test",
+    "role": "Staff",
+    "login": 419,
+    "loc": null
+  },
+  {
+    "email": "owner@beta.test",
+    "role": "Owner",
+    "login": 419,
+    "loc": null
+  }
+]

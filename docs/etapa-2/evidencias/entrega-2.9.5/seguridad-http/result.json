@@ -1,0 +1,115 @@
+{
+  "block": "seguridad-http",
+  "cases": [
+    {
+      "actor": "owner-beta",
+      "name": "cross-branch-delete",
+      "method": "DELETE",
+      "url": "/app/alfa/branches/01M7ZV6RWMPNRWJEWGHKG17MPS",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/branches/01M7ZV6RWMPNRWJEWGHKG17MPS",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Appl"
+    },
+    {
+      "actor": "owner-beta",
+      "name": "cross-service-delete",
+      "method": "DELETE",
+      "url": "/app/alfa/services/01M84BM57MXVSSGWHYR36NT10S",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/services/01M84BM57MXVSSGWHYR36NT10S",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Appl"
+    },
+    {
+      "actor": "owner-beta",
+      "name": "cross-customer-delete",
+      "method": "DELETE",
+      "url": "/app/alfa/customers/01M84BM5855KYM3CDTF47JSDXR",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/customers/01M84BM5855KYM3CDTF47JSDXR",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Appl"
+    },
+    {
+      "actor": "owner-beta",
+      "name": "cross-barber-delete",
+      "method": "DELETE",
+      "url": "/app/alfa/barbers/01M84BM58QRATJTNJ5V5D85634",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/barbers/01M84BM58QRATJTNJ5V5D85634",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Appl"
+    },
+    {
+      "actor": "owner-beta",
+      "name": "cross-settings-put",
+      "method": "PUT",
+      "url": "/app/alfa/settings",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/settings",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Appl"
+    },
+    {
+      "actor": "owner-beta",
+      "name": "numeric-id-branch",
+      "method": "GET",
+      "url": "/app/alfa/branches/1/edit",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/branches/1/edit",
+      "body": "{\n    \"message\": \"No perteneces a este espacio.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\HttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Foundation\\\\Appl"
+    },
+    {
+      "actor": "owner-beta",
+      "name": "tenant-id-manip-create-branch",
+      "method": "POST",
+      "url": "/app/beta/branches",
+      "status": 200,
+      "location": "http://127.0.0.1:8010/app/beta/branches",
+      "body": "﻿<!DOCTYPE html>\n<html lang=\"es\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n        <meta name=\"theme-color\" content=\"#090807\">\n        <meta\n            name=\"description\"\n"
+    },
+    {
+      "actor": "staff-alfa",
+      "name": "staff-audit",
+      "method": "GET",
+      "url": "/app/alfa/audit",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/audit",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Found"
+    },
+    {
+      "actor": "staff-alfa",
+      "name": "staff-settings-update",
+      "method": "PUT",
+      "url": "/app/alfa/settings",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/settings",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Found"
+    },
+    {
+      "actor": "staff-alfa",
+      "name": "staff-barber-delete",
+      "method": "DELETE",
+      "url": "/app/alfa/barbers/01M84BM58QRATJTNJ5V5D85634",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/barbers/01M84BM58QRATJTNJ5V5D85634",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Found"
+    },
+    {
+      "actor": "staff-alfa",
+      "name": "staff-branch-create",
+      "method": "POST",
+      "url": "/app/alfa/branches",
+      "status": 403,
+      "location": "http://127.0.0.1:8010/app/alfa/branches",
+      "body": "{\n    \"message\": \"This action is unauthorized.\",\n    \"exception\": \"Symfony\\\\Component\\\\HttpKernel\\\\Exception\\\\AccessDeniedHttpException\",\n    \"file\": \"C:\\\\Users\\\\desoft\\\\Desktop\\\\Sistemas\\\\MB Barber\\\\vendor\\\\laravel\\\\framework\\\\src\\\\Illuminate\\\\Found"
+    }
+  ],
+  "before": {
+    "branch": "Sucursal QA-ENTREGA-2.9 Alfa",
+    "service": "Corte cl?sico QA-ENTREGA-2.9",
+    "tenantA": "Barber?a Alfa"
+  },
+  "after": {
+    "branch": "Sucursal QA-ENTREGA-2.9 Alfa",
+    "service": "Corte cl?sico QA-ENTREGA-2.9",
+    "tenantA": "Barber?a Alfa"
+  },
+  "noUnauthorizedWrites": true
+}
