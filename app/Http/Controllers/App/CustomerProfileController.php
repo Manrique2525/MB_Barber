@@ -38,7 +38,7 @@ class CustomerProfileController extends Controller
                 $model,
                 $tenant,
                 $request->validated(),
-                $context->hasPermission('audit.view'),
+                $context,
                 $request->url(),
             ),
         ]);

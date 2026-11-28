@@ -6,9 +6,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const usePageMock = vi.hoisted(() => vi.fn());
 
+type LinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+    preserveScroll?: boolean;
+    preserveState?: boolean;
+    onStart?: () => void;
+    onFinish?: () => void;
+    onError?: () => void;
+};
+
 vi.mock('@inertiajs/react', () => ({
     Head: ({ children }: { children?: ReactNode }) => <>{children}</>,
-    Link: ({ href, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    Link: ({
+        href,
+        children,
+        preserveScroll: _preserveScroll,
+        preserveState: _preserveState,
+        onStart: _onStart,
+        onFinish: _onFinish,
+        onError: _onError,
+        ...props
+    }: LinkProps) => (
         <a href={href} {...props}>
             {children}
         </a>
@@ -79,8 +96,18 @@ const props = {
             average_days_between_visits: null,
             frequency: 'Datos insuficientes',
             recency_days: 8,
-            favorite_barber: { name: 'Luis Gómez', count: 1, ambiguous: false },
-            most_visited_branch: { name: 'Central', count: 1, ambiguous: false },
+            favorite_barber: {
+                name: 'Luis Gómez',
+                public_id: 'barber-1',
+                count: 1,
+                ambiguous: false,
+            },
+            most_visited_branch: {
+                name: 'Central',
+                public_id: 'branch-1',
+                count: 1,
+                ambiguous: false,
+            },
             most_requested_services: [{ name: 'Corte', count: 1 }],
         },
         services: {
@@ -166,6 +193,49 @@ const props = {
             events_page: 1,
             loyalty_page: 1,
         },
+        operations: {
+            customer_public_id: 'customer-1',
+            branch_filter: null,
+            data_scope: 'tenant',
+            actions: [
+                {
+                    key: 'edit_customer',
+                    group: 'Cliente',
+                    label: 'Editar datos del cliente',
+                    description: 'Actualizar datos de contacto y estado.',
+                    kind: 'link',
+                    href: '/app/acme/customers/customer-1/edit',
+                    tab: null,
+                    method: 'GET',
+                    enabled: true,
+                    reason: null,
+                },
+                {
+                    key: 'services_history',
+                    group: 'Historial',
+                    label: 'Abrir historial de servicios',
+                    description: 'Mostrar las intervenciones ya registradas en este perfil.',
+                    kind: 'tab',
+                    href: null,
+                    tab: 'visitas',
+                    method: 'GET',
+                    enabled: true,
+                    reason: null,
+                },
+                {
+                    key: 'appointments',
+                    group: 'Pendiente',
+                    label: 'Gestionar citas',
+                    description: 'Consultar y operar las citas del cliente.',
+                    kind: 'unavailable',
+                    href: null,
+                    tab: null,
+                    method: null,
+                    enabled: false,
+                    reason: 'El sistema no expone rutas operativas de citas para este perfil.',
+                },
+            ],
+        },
     },
 } as CustomerProfileProps;
 
@@ -191,5 +261,21 @@ describe('CustomerProfile', () => {
 
         fireEvent.click(screen.getByRole('tab', { name: 'Cronología' }));
         expect(screen.getByText('Cita registrada en Central')).toBeTruthy();
+    });
+
+    it('ofrece continuidad operativa sin simular módulos no implementados', () => {
+        render(<CustomerProfile {...props} />);
+
+        expect(screen.getByText('Continuidad operativa')).toBeTruthy();
+        expect(screen.getByRole('link', { name: /Editar datos del cliente/ })).toBeTruthy();
+        expect(
+            screen.getByRole('link', { name: /Editar datos del cliente/ }).getAttribute('href'),
+        ).toBe('/app/acme/customers/customer-1/edit');
+
+        const unavailable = screen.getByText('Gestionar citas').closest('[aria-disabled="true"]');
+        expect(unavailable).not.toBeNull();
+
+        fireEvent.click(screen.getByRole('button', { name: /Abrir historial de servicios/ }));
+        expect(screen.getByText('Servicios realizados')).toBeTruthy();
     });
 });

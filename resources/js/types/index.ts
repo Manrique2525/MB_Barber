@@ -734,6 +734,7 @@ export interface CustomerProfileMoment {
 
 export interface CustomerProfileRanking {
     name: string | null;
+    public_id: string | null;
     count: number;
     ambiguous: boolean;
 }
@@ -821,6 +822,26 @@ export interface CustomerProfileFilters {
     loyalty_page: number;
 }
 
+export interface CustomerProfileOperation {
+    key: string;
+    group: string;
+    label: string;
+    description: string;
+    kind: 'link' | 'tab' | 'unavailable';
+    href: string | null;
+    tab: 'visitas' | 'lealtad' | null;
+    method: 'GET' | null;
+    enabled: boolean;
+    reason: string | null;
+}
+
+export interface CustomerProfileOperations {
+    customer_public_id: string;
+    branch_filter: string | null;
+    data_scope: string;
+    actions: CustomerProfileOperation[];
+}
+
 export interface CustomerProfileProps extends SharedProps {
     profile: {
         customer: CustomerProfileRecord;
@@ -831,6 +852,7 @@ export interface CustomerProfileProps extends SharedProps {
         loyalty: CustomerProfileLoyalty;
         timeline: Paginated<CustomerProfileTimelineEvent>;
         filters: CustomerProfileFilters;
+        operations: CustomerProfileOperations;
     };
 }
 

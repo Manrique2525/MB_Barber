@@ -13,6 +13,7 @@ use App\Services\Loyalty\CustomerLoyaltyReadService;
 use App\Support\Executive\ExecutiveReportDefinitions;
 use App\Support\Loyalty\CustomerLoyaltyHistoryPresenter;
 use App\Support\Money;
+use App\Support\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ final readonly class CustomerProfileService
         Customer $customer,
         Tenant $tenant,
         array $filters,
-        bool $canViewLoyalty,
+        TenantContext $context,
         string $path,
     ): array {
         $customer = $this->canonicalCustomer($customer, (int) $tenant->id);
@@ -44,9 +45,14 @@ final readonly class CustomerProfileService
         $servicesPage = $this->page($filters['services_page'] ?? 1);
         $eventsPage = $this->page($filters['events_page'] ?? 1);
         $loyaltyPage = $this->page($filters['loyalty_page'] ?? 1);
+        $canViewLoyalty = $context->hasPermission('audit.view');
+
+        $general = $this->general($customer, $tenant, $canViewLoyalty);
+        $visits = $this->visits($tenant, $customerIds, $branchId);
+        $loyalty = $this->loyalty($customer, $tenant, $loyaltyPage, $canViewLoyalty);
 
         return [
-            'customer' => $this->general($customer, $tenant, $canViewLoyalty),
+            'customer' => $general,
             'access' => [
                 'base_permission' => 'customers.view',
                 'loyalty_permission' => 'audit.view',
@@ -55,10 +61,10 @@ final readonly class CustomerProfileService
                 'data_scope' => 'tenant',
                 'timezone' => $this->timezone->resolve($tenant),
             ],
-            'visits' => $this->visits($tenant, $customerIds, $branchId),
+            'visits' => $visits,
             'services' => $this->serviceHistory($tenant, $customerIds, $branchId, $servicesPage, $path),
             'commercial' => $this->commercial($tenant),
-            'loyalty' => $this->loyalty($customer, $tenant, $loyaltyPage, $canViewLoyalty),
+            'loyalty' => $loyalty,
             'timeline' => $this->timeline(
                 $tenant,
                 $customerIds,
@@ -74,6 +80,14 @@ final readonly class CustomerProfileService
                 'events_page' => $eventsPage,
                 'loyalty_page' => $loyaltyPage,
             ],
+            'operations' => $this->operations(
+                $tenant,
+                $customer,
+                $visits,
+                $loyalty,
+                $context,
+                $filters,
+            ),
         ];
     }
 
@@ -316,8 +330,8 @@ final readonly class CustomerProfileService
         $rows = (clone $this->appointmentBase($tenant, $customerIds, $branchId))
             ->where('appointments.status', Appointment::STATUS_COMPLETED)
             ->leftJoin('barbers', 'barbers.id', '=', 'appointments.barber_id')
-            ->selectRaw('COALESCE(CONCAT(barbers.first_name, " ", barbers.last_name), "Sin barbero") as name, COUNT(*) as total')
-            ->groupBy('barbers.id', 'barbers.first_name', 'barbers.last_name')
+            ->selectRaw('COALESCE(CONCAT(barbers.first_name, " ", barbers.last_name), "Sin barbero") as name, barbers.public_id as public_id, COUNT(*) as total')
+            ->groupBy('barbers.id', 'barbers.public_id', 'barbers.first_name', 'barbers.last_name')
             ->orderByDesc('total')
             ->limit(2)
             ->get();
@@ -331,6 +345,7 @@ final readonly class CustomerProfileService
 
         return [
             'name' => $ambiguous ? null : (string) $first->name,
+            'public_id' => $ambiguous || $first->public_id === null ? null : (string) $first->public_id,
             'count' => (int) $first->total,
             'ambiguous' => $ambiguous,
         ];
@@ -340,8 +355,8 @@ final readonly class CustomerProfileService
     {
         $rows = (clone $this->appointmentBase($tenant, $customerIds, $branchId))
             ->where('appointments.status', Appointment::STATUS_COMPLETED)
-            ->selectRaw('COALESCE(branches.name, "Sin sucursal") as name, COUNT(*) as total')
-            ->groupBy('branches.name')
+            ->selectRaw('COALESCE(branches.name, "Sin sucursal") as name, branches.public_id as public_id, COUNT(*) as total')
+            ->groupBy('branches.id', 'branches.public_id', 'branches.name')
             ->orderByDesc('total')
             ->limit(2)
             ->get();
@@ -355,6 +370,7 @@ final readonly class CustomerProfileService
 
         return [
             'name' => $ambiguous ? null : (string) $first->name,
+            'public_id' => $ambiguous || $first->public_id === null ? null : (string) $first->public_id,
             'count' => (int) $first->total,
             'ambiguous' => $ambiguous,
         ];
@@ -496,6 +512,220 @@ final readonly class CustomerProfileService
         $snapshot = $this->loyaltyRead->read($customer, $tenant, $page)->toArray();
 
         return array_merge(['available' => true], $snapshot);
+    }
+
+    /**
+     * @param  array<string, mixed>  $visits
+     * @param  array<string, mixed>  $loyalty
+     * @param  array<string, mixed>  $filters
+     */
+    private function operations(
+        Tenant $tenant,
+        Customer $customer,
+        array $visits,
+        array $loyalty,
+        TenantContext $context,
+        array $filters,
+    ): array {
+        $customerRoute = [
+            'tenantSlug' => $tenant->slug,
+            'customer' => $customer->public_id,
+        ];
+
+        $barber = $visits['favorite_barber'];
+        $branch = $visits['most_visited_branch'];
+        $barberPublicId = is_array($barber) ? $barber['public_id'] : null;
+        $branchPublicId = is_array($branch) ? $branch['public_id'] : null;
+
+        $barberAction = $barberPublicId !== null && $context->hasPermission('barbers.view')
+            ? $this->linkAction(
+                'barber',
+                'Relaciones',
+                'Abrir barbero frecuente',
+                'Continuar en la ficha operativa del barbero.',
+                route('app.barbers.show', [
+                    'tenantSlug' => $tenant->slug,
+                    'barber' => $barberPublicId,
+                ], false),
+            )
+            : $this->unavailableAction(
+                'barber',
+                'Relaciones',
+                'Abrir barbero frecuente',
+                'Continuar en la ficha operativa del barbero.',
+                $barberPublicId === null
+                    ? 'No hay un barbero preferido determinado.'
+                    : 'Se requiere el permiso barbers.view.',
+            );
+
+        $branchAction = $branchPublicId !== null && $context->hasPermission('branches.update')
+            ? $this->linkAction(
+                'branch',
+                'Relaciones',
+                'Abrir sucursal frecuente',
+                'Continuar en la ficha operativa de la sucursal.',
+                route('app.branches.edit', [
+                    'tenantSlug' => $tenant->slug,
+                    'branch' => $branchPublicId,
+                ], false),
+            )
+            : $this->unavailableAction(
+                'branch',
+                'Relaciones',
+                'Abrir sucursal frecuente',
+                'Continuar en la ficha operativa de la sucursal.',
+                $branchPublicId === null
+                    ? 'No hay una sucursal preferida determinada.'
+                    : 'Se requiere el permiso branches.update; el listado no permite enfocar una sucursal.',
+            );
+
+        return [
+            'customer_public_id' => $customer->public_id,
+            'branch_filter' => $filters['branch'] ?? null,
+            'data_scope' => 'tenant',
+            'actions' => [
+                $context->hasPermission('customers.update')
+                    ? $this->linkAction(
+                        'edit_customer',
+                        'Cliente',
+                        'Editar datos del cliente',
+                        'Actualizar datos de contacto y estado.',
+                        route('app.customers.edit', $customerRoute, false),
+                    )
+                    : $this->unavailableAction(
+                        'edit_customer',
+                        'Cliente',
+                        'Editar datos del cliente',
+                        'Actualizar datos de contacto y estado.',
+                        'Se requiere el permiso customers.update.',
+                    ),
+                $this->linkAction(
+                    'loyalty_card',
+                    'Cliente',
+                    'Consultar tarjeta de lealtad',
+                    'Abrir la tarjeta existente sin emitir ni rotar códigos.',
+                    route('app.customers.loyalty-card', $customerRoute, false),
+                ),
+                $this->linkAction(
+                    'duplicates',
+                    'Cliente',
+                    'Revisar duplicados',
+                    'Consultar coincidencias detectadas sin iniciar una fusión.',
+                    route('app.customers.duplicates', $customerRoute, false),
+                ),
+                $this->tabAction(
+                    'services_history',
+                    'Historial',
+                    'Abrir historial de servicios',
+                    'Mostrar las intervenciones ya registradas en este perfil.',
+                    'visitas',
+                ),
+                $loyalty['available'] === true
+                    ? $this->tabAction(
+                        'loyalty_details',
+                        'Historial',
+                        'Consultar puntos y movimientos',
+                        'Mostrar la información de lealtad disponible en este perfil.',
+                        'lealtad',
+                    )
+                    : $this->unavailableAction(
+                        'loyalty_details',
+                        'Historial',
+                        'Consultar puntos y movimientos',
+                        'Mostrar la información de lealtad disponible en este perfil.',
+                        $loyalty['notice'],
+                    ),
+                $barberAction,
+                $branchAction,
+                $this->unavailableAction(
+                    'appointments',
+                    'Pendiente',
+                    'Gestionar citas',
+                    'Consultar y operar las citas del cliente.',
+                    'El sistema no expone rutas operativas de citas para este perfil.',
+                ),
+                $this->unavailableAction(
+                    'create_appointment',
+                    'Pendiente',
+                    'Crear cita',
+                    'Iniciar una reservación con el cliente ya seleccionado.',
+                    'El sistema no expone un flujo de creación de citas.',
+                ),
+                $this->unavailableAction(
+                    'sales',
+                    'Pendiente',
+                    'Consultar ventas',
+                    'Revisar operaciones comerciales del cliente.',
+                    'No existen ventas, pagos, descuentos ni reembolsos registrados.',
+                ),
+            ],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function linkAction(
+        string $key,
+        string $group,
+        string $label,
+        string $description,
+        string $href,
+    ): array {
+        return [
+            'key' => $key,
+            'group' => $group,
+            'label' => $label,
+            'description' => $description,
+            'kind' => 'link',
+            'href' => $href,
+            'tab' => null,
+            'method' => 'GET',
+            'enabled' => true,
+            'reason' => null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function tabAction(
+        string $key,
+        string $group,
+        string $label,
+        string $description,
+        string $tab,
+    ): array {
+        return [
+            'key' => $key,
+            'group' => $group,
+            'label' => $label,
+            'description' => $description,
+            'kind' => 'tab',
+            'href' => null,
+            'tab' => $tab,
+            'method' => 'GET',
+            'enabled' => true,
+            'reason' => null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function unavailableAction(
+        string $key,
+        string $group,
+        string $label,
+        string $description,
+        string $reason,
+    ): array {
+        return [
+            'key' => $key,
+            'group' => $group,
+            'label' => $label,
+            'description' => $description,
+            'kind' => 'unavailable',
+            'href' => null,
+            'tab' => null,
+            'method' => null,
+            'enabled' => false,
+            'reason' => $reason,
+        ];
     }
 
     /** @param list<int> $customerIds */

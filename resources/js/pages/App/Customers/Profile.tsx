@@ -1,8 +1,8 @@
+import CustomerOperationsPanel from '@/components/app/CustomerOperationsPanel';
 import EmptyState from '@/components/app/EmptyState';
 import Pagination from '@/components/app/Pagination';
 import PageHeader from '@/components/app/PageHeader';
 import StatusBadge from '@/components/app/StatusBadge';
-import ButtonLink from '@/components/ui/ButtonLink';
 import AppLayout from '@/layouts/AppLayout';
 import type { CustomerProfileProps, SharedProps } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -44,13 +44,20 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export default function CustomerProfile({ profile }: CustomerProfileProps) {
-    const { tenant, permissions } = usePage<SharedProps>().props;
+    const { tenant } = usePage<SharedProps>().props;
     const [tab, setTab] = useState<TabKey>('general');
     const base = tenant === null ? '' : `/app/${tenant.slug}/customers`;
-    const { customer, access, visits, services, commercial, loyalty, timeline, filters } = profile;
-
-    const canUpdate = permissions.includes('customers.update');
-    const canDelete = permissions.includes('customers.delete');
+    const {
+        customer,
+        access,
+        visits,
+        services,
+        commercial,
+        loyalty,
+        timeline,
+        filters,
+        operations,
+    } = profile;
 
     const urlFor = (overrides: Record<string, number>) => {
         const params = new URLSearchParams();
@@ -87,26 +94,9 @@ export default function CustomerProfile({ profile }: CustomerProfileProps) {
                 title={`Perfil de ${customer.full_name}`}
                 description="Ficha integral construida solo con registros reales del tenant."
                 actions={
-                    <div className="flex flex-wrap gap-2">
-                        <Link href={base} className="btn-quiet">
-                            Volver
-                        </Link>
-                        {canUpdate && (
-                            <ButtonLink href={`${base}/${customer.public_id}/edit`}>
-                                Editar
-                            </ButtonLink>
-                        )}
-                        {canUpdate && (
-                            <ButtonLink href={`${base}/${customer.public_id}/loyalty-card`}>
-                                Tarjeta
-                            </ButtonLink>
-                        )}
-                        {canDelete && (
-                            <ButtonLink href={`${base}/${customer.public_id}/duplicates`}>
-                                Duplicados
-                            </ButtonLink>
-                        )}
-                    </div>
+                    <Link href={base} className="btn-quiet" preserveScroll>
+                        Volver
+                    </Link>
                 }
             />
 
@@ -118,6 +108,13 @@ export default function CustomerProfile({ profile }: CustomerProfileProps) {
                 <span className="text-sm text-gray-500 dark:text-gray-400">
                     Zona horaria: {access.timezone}
                 </span>
+            </div>
+
+            <div className="mt-6">
+                <CustomerOperationsPanel
+                    operations={operations}
+                    onOpenTab={(target) => setTab(target)}
+                />
             </div>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
