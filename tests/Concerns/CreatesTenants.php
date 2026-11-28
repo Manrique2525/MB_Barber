@@ -58,7 +58,6 @@ trait CreatesTenants
             ->firstOrFail();
         $permission = Permission::query()
             ->withoutGlobalScope('tenant')
-            ->where('tenant_id', $tenant->id)
             ->where('slug', PermissionCatalog::LOYALTY_CARDS_MANAGE)
             ->firstOrFail();
 

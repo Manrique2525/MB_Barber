@@ -11,6 +11,7 @@ use App\Http\Controllers\App\BranchController;
 use App\Http\Controllers\App\CommissionRuleController;
 use App\Http\Controllers\App\CustomerController;
 use App\Http\Controllers\App\CustomerMergeController;
+use App\Http\Controllers\App\CustomerProfileController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\ExecutiveController;
 use App\Http\Controllers\App\LoyaltyAnalyticsController;
@@ -107,6 +108,8 @@ Route::prefix('app/{tenantSlug}')
                 ->except(['show'])
                 ->names('app.branches');
 
+            Route::get('/customers/{customer}', [CustomerProfileController::class, 'show'])
+                ->name('app.customers.show');
             Route::get('/customers/{customer}/duplicates', [CustomerMergeController::class, 'duplicates'])
                 ->name('app.customers.duplicates');
             Route::post('/customers/{customer}/merge', [CustomerMergeController::class, 'merge'])

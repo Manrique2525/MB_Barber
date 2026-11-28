@@ -25,14 +25,15 @@ class CustomerIdentityModuleTest extends TestCase
         $this->actingAsTenant($owner, $tenant)
             ->post('/app/'.$tenant->slug.'/customers/'.$customer->public_id.'/loyalty-card')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('App/Customers/LoyaltyCard')
-                ->where('token', function (?string $value) use (&$token): bool {
-                    $token = $value;
+            ->assertInertia(function (Assert $page) use (&$token): void {
+                $page
+                    ->component('App/Customers/LoyaltyCard')
+                    ->where('token', function (?string $value) use (&$token): bool {
+                        $token = $value;
 
-                    return $value !== null && str_starts_with($value, 'mbc_');
-                })
-            );
+                        return $value !== null && str_starts_with($value, 'mbc_');
+                    });
+            });
 
         $this->assertNotNull($token);
         $this->assertSame(1, $customer->loyaltyCard()->count());
@@ -43,16 +44,17 @@ class CustomerIdentityModuleTest extends TestCase
         $this->actingAsTenant($owner, $tenant)
             ->patch('/app/'.$tenant->slug.'/customers/'.$customer->public_id.'/loyalty-card/rotate')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('App/Customers/LoyaltyCard')
-                ->where('token', function (?string $value) use (&$rotatedToken, $token): bool {
-                    $rotatedToken = $value;
+            ->assertInertia(function (Assert $page) use (&$rotatedToken, $token): void {
+                $page
+                    ->component('App/Customers/LoyaltyCard')
+                    ->where('token', function (?string $value) use (&$rotatedToken, $token): bool {
+                        $rotatedToken = $value;
 
-                    return $value !== null
-                        && $value !== $token
-                        && str_starts_with($value, 'mbc_');
-                })
-            );
+                        return $value !== null
+                            && $value !== $token
+                            && str_starts_with($value, 'mbc_');
+                    });
+            });
 
         $this->assertNotNull($rotatedToken);
         $this->assertSame(1, $customer->loyaltyCard()->count());

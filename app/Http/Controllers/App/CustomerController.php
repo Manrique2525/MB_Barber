@@ -33,8 +33,8 @@ class CustomerController extends Controller
         }
 
         $customers = $query
-            ->when($search !== '', function ($query): void {
-                $query->where(function ($query): void {
+            ->when($search !== '', function ($query) use ($escapedSearch): void {
+                $query->where(function ($query) use ($escapedSearch): void {
                     $query
                         ->where('first_name', 'like', '%'.$escapedSearch.'%')
                         ->orWhere('last_name', 'like', '%'.$escapedSearch.'%')

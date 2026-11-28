@@ -702,6 +702,138 @@ export interface CustomerRecord {
     created_at: string | null;
 }
 
+export interface CustomerProfileRecord {
+    public_id: string;
+    full_name: string;
+    email: string | null;
+    phone: string | null;
+    notes: string | null;
+    is_active: boolean;
+    created_at: string | null;
+    user: AuthUser | null;
+    merged_profile_count: number;
+    has_loyalty_card: boolean | null;
+}
+
+export interface CustomerProfileAccess {
+    base_permission: string;
+    loyalty_permission: string;
+    loyalty_visible: boolean;
+    branch_restrictions: string;
+    data_scope: string;
+    timezone: string;
+}
+
+export interface CustomerProfileMoment {
+    label: string;
+    date: string;
+    time: string;
+    branch: string | null;
+    timezone: string;
+}
+
+export interface CustomerProfileRanking {
+    name: string | null;
+    count: number;
+    ambiguous: boolean;
+}
+
+export interface CustomerProfileServiceRanking {
+    name: string;
+    count: number;
+}
+
+export interface CustomerProfileVisits {
+    total_appointments: number;
+    completed: number;
+    pending: number;
+    confirmed: number;
+    checked_in: number;
+    in_service: number;
+    cancelled: number;
+    no_show: number;
+    last_visit: CustomerProfileMoment | null;
+    next_appointment: CustomerProfileMoment | null;
+    average_days_between_visits: number | null;
+    frequency: string;
+    recency_days: number | null;
+    favorite_barber: CustomerProfileRanking | null;
+    most_visited_branch: CustomerProfileRanking | null;
+    most_requested_services: CustomerProfileServiceRanking[];
+}
+
+export interface CustomerProfileServiceRecord {
+    key: string;
+    date: string;
+    time: string;
+    service: string;
+    branch: string | null;
+    barber: string | null;
+    catalog_price: string;
+    price_notice: string;
+}
+
+export interface CustomerProfileUnavailableMetric {
+    key: string;
+    label: string;
+    reason: string;
+}
+
+export interface CustomerProfileCommercial {
+    available: boolean;
+    currency: { code: string; scale: number };
+    notice: string;
+    metrics: {
+        completed_sales: number | null;
+        sales_total: string | null;
+        average_ticket: string | null;
+        last_purchases: unknown[];
+        discounts: string | null;
+        refunds: string | null;
+    };
+    unavailable_metrics: CustomerProfileUnavailableMetric[];
+}
+
+export interface CustomerProfileLoyalty {
+    available: boolean;
+    status: string;
+    program: { name: string; active: boolean } | null;
+    summary: CustomerLoyaltySummary | null;
+    history: Paginated<CustomerLoyaltyMovement>;
+    notice: string;
+}
+
+export interface CustomerProfileTimelineEvent {
+    key: string;
+    type: 'cita' | 'servicio' | 'lealtad';
+    date: string;
+    time: string;
+    description: string;
+    status: string;
+    points: { credited: number; debited: number } | null;
+}
+
+export interface CustomerProfileFilters {
+    branch: string | null;
+    page: number;
+    services_page: number;
+    events_page: number;
+    loyalty_page: number;
+}
+
+export interface CustomerProfileProps extends SharedProps {
+    profile: {
+        customer: CustomerProfileRecord;
+        access: CustomerProfileAccess;
+        visits: CustomerProfileVisits;
+        services: Paginated<CustomerProfileServiceRecord>;
+        commercial: CustomerProfileCommercial;
+        loyalty: CustomerProfileLoyalty;
+        timeline: Paginated<CustomerProfileTimelineEvent>;
+        filters: CustomerProfileFilters;
+    };
+}
+
 export interface LoyaltyCardRecord {
     public_id: string;
     token_hint: string;

@@ -15,6 +15,7 @@ export default function CustomersIndex({ customers, filters }: CustomersIndexPro
     const base = tenant === null ? '' : `/app/${tenant.slug}/customers`;
     const [search, setSearch] = useState(filters.q);
 
+    const canView = permissions.includes('customers.view');
     const canCreate = permissions.includes('customers.create');
     const canUpdate = permissions.includes('customers.update');
     const canDelete = permissions.includes('customers.delete');
@@ -134,6 +135,14 @@ export default function CustomersIndex({ customers, filters }: CustomersIndexPro
                                                 </td>
                                                 <td className="table-cell text-right">
                                                     <div className="flex flex-wrap justify-end gap-2">
+                                                        {canView && (
+                                                            <Link
+                                                                href={`${base}/${customer.public_id}`}
+                                                                className="btn-secondary px-3 py-1.5 text-xs"
+                                                            >
+                                                                Perfil
+                                                            </Link>
+                                                        )}
                                                         {canUpdate && (
                                                             <Link
                                                                 href={`${base}/${customer.public_id}/edit`}
