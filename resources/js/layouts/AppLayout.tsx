@@ -237,6 +237,30 @@ export default function AppLayout({ children }: PropsWithChildren) {
                     ],
                 },
                 {
+                    label: 'Dashboard ejecutivo',
+                    href: `${base}/ejecutivo`,
+                    icon: 'overview',
+                    allPermissions: [
+                        'audit.view',
+                        'customers.view',
+                        'branches.view',
+                        'barbers.view',
+                        'services.view',
+                    ],
+                },
+                {
+                    label: 'Reportes generales',
+                    href: `${base}/ejecutivo/reportes`,
+                    icon: 'audit',
+                    allPermissions: [
+                        'audit.view',
+                        'customers.view',
+                        'branches.view',
+                        'barbers.view',
+                        'services.view',
+                    ],
+                },
+                {
                     label: 'Analítica de lealtad',
                     href: `${base}/loyalty/analytics`,
                     icon: 'loyalty',

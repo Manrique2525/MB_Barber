@@ -12,6 +12,7 @@ use App\Http\Controllers\App\CommissionRuleController;
 use App\Http\Controllers\App\CustomerController;
 use App\Http\Controllers\App\CustomerMergeController;
 use App\Http\Controllers\App\DashboardController;
+use App\Http\Controllers\App\ExecutiveController;
 use App\Http\Controllers\App\LoyaltyAnalyticsController;
 use App\Http\Controllers\App\LoyaltyCardController;
 use App\Http\Controllers\App\LoyaltyOperationsController;
@@ -144,6 +145,13 @@ Route::prefix('app/{tenantSlug}')
                 ->name('app.commissions.toggle');
             Route::resource('commissions', CommissionRuleController::class)
                 ->names('app.commissions');
+
+            Route::get('/ejecutivo', [ExecutiveController::class, 'dashboard'])
+                ->name('app.executive.dashboard');
+            Route::get('/ejecutivo/reportes', [ExecutiveController::class, 'reports'])
+                ->name('app.executive.reports');
+            Route::get('/ejecutivo/reportes/export', [ExecutiveController::class, 'export'])
+                ->name('app.executive.reports.export');
 
             Route::get('/loyalty/analytics', [LoyaltyAnalyticsController::class, 'index'])
                 ->name('app.loyalty.analytics');

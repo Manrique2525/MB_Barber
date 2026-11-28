@@ -1114,6 +1114,154 @@ export interface LoyaltyAnalyticsProps extends SharedProps {
     notice: string;
 }
 
+export type ExecutiveGranularity = 'day' | 'week' | 'month';
+
+export type ExecutiveReport =
+    | 'summary'
+    | 'daily'
+    | 'services'
+    | 'barbers'
+    | 'branches'
+    | 'customers'
+    | 'appointments'
+    | 'all';
+
+export type ExecutiveExportFormat = 'csv' | 'xlsx';
+
+export interface ExecutiveFilters {
+    date_from: string;
+    date_to: string;
+    branch: string;
+    barber: string;
+    service: string;
+    status: string;
+    per_page: number;
+    report: ExecutiveReport;
+}
+
+export interface ExecutiveKpis {
+    appointments: number;
+    completed: number;
+    cancelled: number;
+    no_shows: number;
+    services_reserved: number;
+    new_customers: number;
+    recurring_customers: number;
+    customers_with_completed: number;
+}
+
+export interface ExecutiveComparisonRow {
+    label: string;
+    current: number;
+    previous: number;
+    delta: number;
+}
+
+export interface ExecutiveSeriesPoint {
+    key: string;
+    label: string;
+    appointments: number;
+    completed: number;
+    cancelled: number;
+    no_shows: number;
+}
+
+export interface ExecutiveUnavailableMetric {
+    label: string;
+    reason: string;
+}
+
+export interface ExecutiveDistributionRow {
+    label: string;
+    value: number;
+    detail?: string;
+    tone?: 'primary' | 'success' | 'warning' | 'danger' | 'neutral';
+    public_id?: string | null;
+}
+
+export interface ExecutiveOption {
+    value: string;
+    label: string;
+}
+
+export interface ExecutiveReportOption {
+    value: ExecutiveReport;
+    label: string;
+    description: string;
+    formats?: ExecutiveExportFormat[];
+}
+
+export interface ExecutiveTable {
+    headers: string[];
+    rows: Array<Array<string | number>>;
+    pagination: {
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+        from: number | null;
+        to: number | null;
+    } | null;
+}
+
+export interface ExecutiveDashboardProps extends SharedProps {
+    available: boolean;
+    filters: ExecutiveFilters;
+    period: {
+        current: { from: string; to: string };
+        previous: { from: string; to: string };
+        timezone: string;
+        granularity: ExecutiveGranularity;
+    };
+    access: {
+        scope: string;
+        branch_restrictions: string;
+        restrictions_note: string;
+    };
+    kpis: ExecutiveKpis;
+    comparison: ExecutiveComparisonRow[];
+    series: {
+        granularity: ExecutiveGranularity;
+        points: ExecutiveSeriesPoint[];
+    };
+    distributions: {
+        statuses: ExecutiveDistributionRow[];
+        barbers: ExecutiveDistributionRow[];
+        branches: ExecutiveDistributionRow[];
+        services: ExecutiveDistributionRow[];
+    };
+    unavailable_metrics: ExecutiveUnavailableMetric[];
+    options: {
+        branches: ExecutiveOption[];
+        barbers: ExecutiveOption[];
+        services: ExecutiveOption[];
+        statuses: ExecutiveOption[];
+        per_page: number[];
+        reports: ExecutiveReportOption[];
+    };
+    notice: string;
+}
+
+export interface ExecutiveReportsProps extends SharedProps {
+    available: boolean;
+    filters: ExecutiveFilters;
+    report: ExecutiveReport;
+    definition: {
+        label: string;
+        description: string;
+    };
+    table: ExecutiveTable;
+    options: {
+        branches: ExecutiveOption[];
+        barbers: ExecutiveOption[];
+        services: ExecutiveOption[];
+        statuses: ExecutiveOption[];
+        per_page: number[];
+        reports: ExecutiveReportOption[];
+    };
+    notice: string;
+}
+
 export interface CustomerShopProps extends Omit<SharedProps, 'tenant'> {
     tenant: {
         name: string;
