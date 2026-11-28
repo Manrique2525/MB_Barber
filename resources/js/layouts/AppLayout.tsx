@@ -14,6 +14,7 @@ interface NavItem {
     icon: NavIconName;
     permission?: string;
     anyPermissions?: string[];
+    allPermissions?: string[];
     exact?: boolean;
 }
 
@@ -236,6 +237,12 @@ export default function AppLayout({ children }: PropsWithChildren) {
                     ],
                 },
                 {
+                    label: 'Lealtad',
+                    href: `${base}/loyalty/operations`,
+                    icon: 'loyalty',
+                    allPermissions: ['audit.view', 'customers.view'],
+                },
+                {
                     label: 'Auditoría',
                     href: `${base}/audit`,
                     icon: 'audit',
@@ -279,6 +286,11 @@ export default function AppLayout({ children }: PropsWithChildren) {
             ...group,
             items: group.items.filter((item) => {
                 if (item.permission) return permissions.includes(item.permission);
+                if (item.allPermissions?.length) {
+                    return item.allPermissions.every((permission) =>
+                        permissions.includes(permission),
+                    );
+                }
                 if (item.anyPermissions?.length) {
                     return item.anyPermissions.some((permission) =>
                         permissions.includes(permission),

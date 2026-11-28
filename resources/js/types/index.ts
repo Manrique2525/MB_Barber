@@ -894,6 +894,119 @@ export interface CustomerLoyaltyPayload {
     notice: string;
 }
 
+export type LoyaltyOperationsStatus = 'active' | 'inactive' | 'no_account' | 'unavailable';
+
+export type LoyaltyOperationsLotState = 'upcoming' | 'due' | 'expired' | 'closed' | 'no_expiry';
+
+export interface LoyaltyOperationsFilters {
+    q: string;
+    program: string;
+    status: 'all' | LoyaltyOperationsStatus;
+    per_page: number;
+}
+
+export interface LoyaltyOperationsAccountFilters {
+    movement: 'all' | 'earn' | 'reverse' | 'expire' | 'adjustment';
+    lot: 'all' | LoyaltyOperationsLotState;
+    date_from: string | null;
+    date_to: string | null;
+    per_page: number;
+}
+
+export interface LoyaltyOperationsOption {
+    value: string;
+    label: string;
+}
+
+export interface LoyaltyOperationsSummary {
+    cards: number;
+    accounts: number;
+    cards_without_account: number;
+    programs: number;
+    active_programs: number;
+    accounts_with_points: number;
+    unavailable_accounts: number;
+    available_points: number;
+    expiring_points: number;
+    lots_upcoming: number;
+    lots_expired: number;
+}
+
+export interface LoyaltyOperationsAccountRecord {
+    account_public_id: string | null;
+    card_public_id: string;
+    customer_public_id: string;
+    customer_name: string;
+    customer_active: boolean;
+    token_hint: string;
+    program: {
+        name: string;
+        active: boolean;
+    } | null;
+    status: LoyaltyOperationsStatus;
+    status_label: string;
+    summary: CustomerLoyaltySummary | null;
+    consistent: boolean | null;
+}
+
+export interface LoyaltyOperationsLotRecord {
+    status: string;
+    status_label: string;
+    expiry_state: LoyaltyOperationsLotState;
+    expiry_label: string;
+    original_points: number;
+    remaining_points: number;
+    earned_at: string | null;
+    expires_at: string | null;
+    closed_at: string | null;
+}
+
+export interface LoyaltyOperationsAccountDetail {
+    public_id: string;
+    customer_public_id: string;
+    customer_name: string;
+    customer_active: boolean;
+    token_hint: string;
+    program: {
+        name: string;
+        code: string;
+        active: boolean;
+    } | null;
+    status: LoyaltyOperationsStatus;
+    status_label: string;
+    consistent: boolean;
+}
+
+export interface LoyaltyOperationsIndexProps extends SharedProps {
+    available: boolean;
+    filters: LoyaltyOperationsFilters;
+    summary: LoyaltyOperationsSummary;
+    accounts: Paginated<LoyaltyOperationsAccountRecord>;
+    options: {
+        programs: LoyaltyOperationsOption[];
+        statuses: LoyaltyOperationsOption[];
+        per_page: number[];
+    };
+    notice: string;
+}
+
+export interface LoyaltyOperationsShowProps extends SharedProps {
+    available: boolean;
+    filters: LoyaltyOperationsAccountFilters;
+    account: LoyaltyOperationsAccountDetail;
+    summary: CustomerLoyaltySummary | null;
+    history: Paginated<CustomerLoyaltyMovement>;
+    lots: Paginated<LoyaltyOperationsLotRecord>;
+    options: {
+        programs: LoyaltyOperationsOption[];
+        statuses: LoyaltyOperationsOption[];
+        per_page: number[];
+        movements: LoyaltyOperationsOption[];
+        lot_states: LoyaltyOperationsOption[];
+    };
+    notice: string;
+}
+
 export interface CustomerShopProps extends Omit<SharedProps, 'tenant'> {
     tenant: {
         name: string;

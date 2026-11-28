@@ -13,6 +13,7 @@ use App\Http\Controllers\App\CustomerController;
 use App\Http\Controllers\App\CustomerMergeController;
 use App\Http\Controllers\App\DashboardController;
 use App\Http\Controllers\App\LoyaltyCardController;
+use App\Http\Controllers\App\LoyaltyOperationsController;
 use App\Http\Controllers\App\LoyaltyProgramController;
 use App\Http\Controllers\App\ServiceController;
 use App\Http\Controllers\App\TenantSettingsController;
@@ -142,6 +143,11 @@ Route::prefix('app/{tenantSlug}')
                 ->name('app.commissions.toggle');
             Route::resource('commissions', CommissionRuleController::class)
                 ->names('app.commissions');
+
+            Route::get('/loyalty/operations', [LoyaltyOperationsController::class, 'index'])
+                ->name('app.loyalty.operations');
+            Route::get('/loyalty/accounts/{account}', [LoyaltyOperationsController::class, 'account'])
+                ->name('app.loyalty.operations.account');
 
             Route::patch('/loyalty-programs/{program}/toggle', [LoyaltyProgramController::class, 'toggle'])
                 ->name('app.loyalty-programs.toggle');
