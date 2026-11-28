@@ -237,6 +237,12 @@ export default function AppLayout({ children }: PropsWithChildren) {
                     ],
                 },
                 {
+                    label: 'Analítica de lealtad',
+                    href: `${base}/loyalty/analytics`,
+                    icon: 'loyalty',
+                    allPermissions: ['audit.view', 'customers.view'],
+                },
+                {
                     label: 'Lealtad',
                     href: `${base}/loyalty/operations`,
                     icon: 'loyalty',

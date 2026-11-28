@@ -59,4 +59,17 @@ final readonly class LoyaltyBalance
 
         return new self($available, $historical, $expired, $reverted, $adjustment, $pendingPoints, $visits);
     }
+
+    public static function fromAggregate(array $values): self
+    {
+        return new self(
+            (int) ($values['available_points'] ?? 0),
+            (int) ($values['historical_points'] ?? 0),
+            (int) ($values['expired_points'] ?? 0),
+            (int) ($values['reverted_points'] ?? 0),
+            (int) ($values['adjustment_points'] ?? 0),
+            (int) ($values['pending_points'] ?? 0),
+            (int) ($values['visits'] ?? 0),
+        );
+    }
 }

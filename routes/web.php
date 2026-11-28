@@ -12,6 +12,7 @@ use App\Http\Controllers\App\CommissionRuleController;
 use App\Http\Controllers\App\CustomerController;
 use App\Http\Controllers\App\CustomerMergeController;
 use App\Http\Controllers\App\DashboardController;
+use App\Http\Controllers\App\LoyaltyAnalyticsController;
 use App\Http\Controllers\App\LoyaltyCardController;
 use App\Http\Controllers\App\LoyaltyOperationsController;
 use App\Http\Controllers\App\LoyaltyProgramController;
@@ -144,6 +145,8 @@ Route::prefix('app/{tenantSlug}')
             Route::resource('commissions', CommissionRuleController::class)
                 ->names('app.commissions');
 
+            Route::get('/loyalty/analytics', [LoyaltyAnalyticsController::class, 'index'])
+                ->name('app.loyalty.analytics');
             Route::get('/loyalty/operations', [LoyaltyOperationsController::class, 'index'])
                 ->name('app.loyalty.operations');
             Route::get('/loyalty/accounts/{account}', [LoyaltyOperationsController::class, 'account'])

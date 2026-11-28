@@ -1007,6 +1007,99 @@ export interface LoyaltyOperationsShowProps extends SharedProps {
     notice: string;
 }
 
+export type LoyaltyAnalyticsGranularity = 'day' | 'week' | 'month';
+
+export interface LoyaltyAnalyticsFilters {
+    date_from: string;
+    date_to: string;
+    program: string;
+    movement: 'all' | 'earn' | 'reverse' | 'expire' | 'adjustment';
+    status: 'all' | 'active' | 'inactive';
+    per_page: number;
+}
+
+export interface LoyaltyAnalyticsKpis {
+    accounts: number;
+    accounts_with_activity: number;
+    accounts_without_activity: number;
+    available_points: number;
+    earned_points: number;
+    expired_points: number;
+    reverted_points: number;
+    expiring_points: number;
+    expiring_accounts: number;
+    pending_points: null;
+    pending_points_status: 'not_available';
+}
+
+export interface LoyaltyAnalyticsComparison {
+    label: string;
+    value: number | null;
+    available: boolean;
+}
+
+export interface LoyaltyAnalyticsSeriesPoint {
+    key: string;
+    label: string;
+    movements: number;
+    active_customers: number;
+    earned_points: number;
+    expired_points: number;
+}
+
+export interface LoyaltyAnalyticsMovementType {
+    value: string;
+    label: string;
+    description: string;
+    movements: number;
+    credited_points: number;
+    debited_points: number;
+    net_points: number;
+}
+
+export interface LoyaltyAnalyticsProgramShare {
+    public_id: string;
+    name: string;
+    active: boolean;
+    accounts: number;
+    accounts_with_activity: number;
+    available_points: number;
+}
+
+export interface LoyaltyAnalyticsMovementRecord {
+    public_id: string;
+    date: string;
+    type: string;
+    type_label: string;
+    customer_public_id: string;
+    customer_name: string;
+    program_name: string;
+    credited_points: number;
+    debited_points: number;
+    net_points: number;
+}
+
+export interface LoyaltyAnalyticsProps extends SharedProps {
+    available: boolean;
+    filters: LoyaltyAnalyticsFilters;
+    kpis: LoyaltyAnalyticsKpis;
+    point_comparison: LoyaltyAnalyticsComparison[];
+    series: {
+        granularity: LoyaltyAnalyticsGranularity;
+        points: LoyaltyAnalyticsSeriesPoint[];
+    };
+    movement_types: LoyaltyAnalyticsMovementType[];
+    programs: LoyaltyAnalyticsProgramShare[];
+    movements: Paginated<LoyaltyAnalyticsMovementRecord>;
+    options: {
+        programs: LoyaltyOperationsOption[];
+        movements: LoyaltyOperationsOption[];
+        statuses: LoyaltyOperationsOption[];
+        per_page: number[];
+    };
+    notice: string;
+}
+
 export interface CustomerShopProps extends Omit<SharedProps, 'tenant'> {
     tenant: {
         name: string;
