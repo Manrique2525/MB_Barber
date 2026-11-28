@@ -78,7 +78,7 @@ class ExecutiveReportRequest extends FormRequest
             $to = (string) $this->input('date_to');
 
             if ($this->validDate($from) && $this->validDate($to)) {
-                $days = (int) CarbonImmutable::parse($to, 'UTC')->diffInDays(CarbonImmutable::parse($from, 'UTC'));
+                $days = abs((int) CarbonImmutable::parse($to, 'UTC')->diffInDays(CarbonImmutable::parse($from, 'UTC')));
 
                 if ($days > ExecutiveReportDefinitions::MAX_RANGE_DAYS) {
                     $validator->errors()->add('date_to', 'El rango máximo de consulta es de 365 días.');

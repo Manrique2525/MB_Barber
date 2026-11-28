@@ -97,12 +97,13 @@ trait CreatesExecutiveData
         ]);
     }
 
-    private function executiveAttachService(Tenant $tenant, Appointment $appointment, Service $service, string $name): AppointmentService
+    private function executiveAttachService(Tenant $tenant, Appointment $appointment, Service $service, string $name, int $sortOrder = 1): AppointmentService
     {
         return AppointmentService::factory()->create([
             'tenant_id' => $tenant->id,
             'appointment_id' => $appointment->id,
             'service_id' => $service->id,
+            'sort_order' => $sortOrder,
             'service_name_snapshot' => $name,
         ]);
     }

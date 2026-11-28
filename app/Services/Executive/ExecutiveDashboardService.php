@@ -7,6 +7,7 @@ use App\Models\Barber;
 use App\Models\Branch;
 use App\Models\Service;
 use App\Models\Tenant;
+use App\Services\Agenda\TenantTimezoneResolver;
 use App\Support\Executive\ExecutiveReportDefinitions;
 use App\Support\TenantContext;
 use Illuminate\Database\Query\Builder;

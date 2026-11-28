@@ -62,7 +62,7 @@ final class ExecutiveReportExportTest extends TestCase
         $this->assertStringContainsString('Fecha,Hora,Cita,Estado', $content);
         $this->assertStringContainsString((string) $appointment->public_id, $content);
         $this->assertStringContainsString("'=SUM(1+1)", $content);
-        $this->assertStringNotContainsString('=SUM(1+1)', $content);
+        $this->assertStringNotContainsString(',=SUM(1+1)', $content);
         $this->assertStringNotContainsString('"tenant_id"', $content);
     }
 
@@ -174,8 +174,6 @@ final class ExecutiveReportExportTest extends TestCase
 
         foreach (['audit.view', 'branches.view', 'barbers.view', 'services.view'] as $slug) {
             $permission = Permission::query()
-                ->withoutGlobalScope('tenant')
-                ->where('tenant_id', $tenant->id)
                 ->where('slug', $slug)
                 ->firstOrFail();
 

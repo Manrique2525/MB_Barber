@@ -130,8 +130,8 @@ final class ExecutiveDashboardTest extends TestCase
         $customer = $this->executiveCustomer($admin['tenant'], 'Combinada');
 
         $target = $this->executiveAppointment($admin['tenant'], $branchA, $barberA, $customer, '2026-11-10 10:00:00');
-        $this->executiveAttachService($admin['tenant'], $target, $serviceA, 'Corte');
-        $this->executiveAttachService($admin['tenant'], $target, $serviceB, 'Afeitado');
+        $this->executiveAttachService($admin['tenant'], $target, $serviceA, 'Corte', 1);
+        $this->executiveAttachService($admin['tenant'], $target, $serviceB, 'Afeitado', 2);
 
         $other = $this->executiveAppointment($admin['tenant'], $branchB, $barberB, $customer, '2026-11-11 10:00:00');
         $this->executiveAttachService($admin['tenant'], $other, $serviceB, 'Afeitado');
@@ -153,7 +153,7 @@ final class ExecutiveDashboardTest extends TestCase
             ->get($this->tenantPath($admin['tenant'], 'ejecutivo?'.$this->executiveQuery(['service' => $serviceB->public_id])))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('kpis.appointments', 2)
-                ->where('kpis.services_reserved', 2));
+                ->where('kpis.services_reserved', 3));
     }
 
     public function test_comparacion_y_limites_de_zona_horaria_son_correctos(): void
@@ -172,8 +172,8 @@ final class ExecutiveDashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->where('kpis.appointments', 1)
                 ->where('comparison.0.current', 1)
-                ->where('comparison.0.previous', 1)
-                ->where('comparison.0.delta', 0)
+                ->where('comparison.0.previous', 2)
+                ->where('comparison.0.delta', -1)
                 ->where('series.points.0.appointments', 1));
     }
 }

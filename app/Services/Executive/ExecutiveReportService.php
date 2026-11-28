@@ -3,6 +3,7 @@
 namespace App\Services\Executive;
 
 use App\Models\Tenant;
+use App\Services\Agenda\TenantTimezoneResolver;
 use App\Support\Executive\ExecutiveReportDefinitions;
 use App\Support\TenantContext;
 use Carbon\CarbonImmutable;

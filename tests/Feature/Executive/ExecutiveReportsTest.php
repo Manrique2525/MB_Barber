@@ -111,8 +111,8 @@ final class ExecutiveReportsTest extends TestCase
         $afeitado = $this->executiveService($admin['tenant'], 'Afeitado');
 
         $appointment = $this->executiveAppointment($admin['tenant'], $branch, $barber, $customer, '2026-11-10 10:00:00');
-        $this->executiveAttachService($admin['tenant'], $appointment, $corte, 'Corte');
-        $this->executiveAttachService($admin['tenant'], $appointment, $afeitado, 'Afeitado');
+        $this->executiveAttachService($admin['tenant'], $appointment, $corte, 'Corte', 1);
+        $this->executiveAttachService($admin['tenant'], $appointment, $afeitado, 'Afeitado', 2);
 
         $this->actingAsTenant($admin['admin'], $admin['tenant'])
             ->get($this->tenantPath($admin['tenant'], 'ejecutivo/reportes?'.$this->executiveQuery(['report' => 'services'])))
