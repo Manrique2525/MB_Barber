@@ -2,12 +2,14 @@
 
 namespace App\Services\Loyalty;
 
+use App\Exceptions\LoyaltyAnalyticsExportException;
 use App\Models\LoyaltyPointLot;
 use App\Models\LoyaltyProgram;
 use App\Models\Tenant;
 use App\Support\Loyalty\LoyaltyAnalyticsDefinitions;
 use App\Support\Loyalty\LoyaltyBalance;
 use Carbon\CarbonImmutable;
+use Generator;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
@@ -28,12 +30,10 @@ final readonly class LoyaltyAnalyticsReadService
             return $this->emptyReport($filters, $perPage, 'Aplica las migraciones de lealtad para habilitar este reporte.');
         }
 
-        $start = CarbonImmutable::parse($filters['date_from'], 'UTC')->startOfDay();
-        $end = CarbonImmutable::parse($filters['date_to'], 'UTC')->endOfDay();
-        $endExclusive = CarbonImmutable::parse($filters['date_to'], 'UTC')->addDay()->startOfDay();
+        [$start, $end, $endExclusive] = $this->boundaries($filters);
 
         $programIds = $this->filteredAccountIds($tenant, $filters, $start, $end);
-        $accountRows = $this->accountRows($tenant, $filters, $endExclusive, $programIds);
+        $accountRows = $this->accountRows($tenant, $filters, $start, $endExclusive, $programIds);
 
         $balances = [];
         $inconsistent = false;
@@ -110,17 +110,120 @@ final readonly class LoyaltyAnalyticsReadService
                     ['value' => 'inactive', 'label' => 'Programas desactivados'],
                 ],
                 'per_page' => LoyaltyAnalyticsDefinitions::PER_PAGE,
+                'export_reports' => $this->exportReportOptions(),
+                'export_formats' => $this->exportFormatOptions(),
             ],
             'notice' => 'Reporte de solo lectura. Los saldos se derivan del ledger; los puntos pendientes no se calculan porque D-05 continúa pendiente.',
         ];
     }
 
-    private function accountRows(Tenant $tenant, array $filters, CarbonImmutable $endExclusive, ?array $accountIds): Collection
+    public function isAvailable(): bool
+    {
+        return $this->tablesReady();
+    }
+
+    public function exportSummary(Tenant $tenant, array $filters): array
+    {
+        if (! $this->tablesReady()) {
+            throw new LoyaltyAnalyticsExportException('Aplica las migraciones de lealtad para exportar este reporte.');
+        }
+
+        [$start, $end, $endExclusive] = $this->boundaries($filters);
+        $accountIds = $this->filteredAccountIds($tenant, $filters, $start, $end);
+
+        $accounts = 0;
+        $accountsWithActivity = 0;
+        $availablePoints = 0;
+        $programs = [];
+
+        foreach ($this->accountRowsQuery($tenant, $filters, $start, $endExclusive, $accountIds)->cursor() as $row) {
+            $balance = $this->balanceFromRow($row);
+
+            $accounts++;
+            $accountsWithActivity += (int) $row->period_movements > 0 ? 1 : 0;
+            $availablePoints += $balance->availablePoints;
+            $this->accumulateProgramShare($programs, $row, $balance);
+        }
+
+        $programs = collect($programs)
+            ->sortBy(fn (array $program): string => strtolower($program['name']))
+            ->values()
+            ->all();
+        $movementTypes = $this->movementTypes($tenant, $filters, $start, $end);
+        $series = $this->series($tenant, $filters, $start, $end);
+        $expiring = $this->expiringLots($tenant, $filters, $end, $accountIds);
+
+        $earnType = collect($movementTypes)->firstWhere('value', 'sale.earn') ?? ['credited_points' => 0];
+        $expireType = collect($movementTypes)->firstWhere('value', 'lot.expire') ?? ['debited_points' => 0];
+
+        return [
+            'kpis' => [
+                'accounts' => $accounts,
+                'accounts_with_activity' => $accountsWithActivity,
+                'accounts_without_activity' => $accounts - $accountsWithActivity,
+                'available_points' => $availablePoints,
+                'earned_points' => (int) $earnType['credited_points'],
+                'expired_points' => (int) $expireType['debited_points'],
+                'reverted_points' => (int) collect($movementTypes)
+                    ->filter(fn (array $type): bool => str_contains((string) $type['value'], '.reverse'))
+                    ->sum(fn (array $type): int => $type['debited_points']),
+                'expiring_points' => (int) $expiring['points'],
+                'expiring_accounts' => (int) $expiring['accounts'],
+                'pending_points' => null,
+                'pending_points_status' => 'not_available',
+            ],
+            'series' => [
+                'granularity' => $this->granularity($start, $end),
+                'points' => $series,
+            ],
+            'movement_types' => $movementTypes,
+            'programs' => $programs,
+            'expiring' => $expiring,
+            'account_count' => $accounts,
+            'movement_count' => $this->movementRowsQuery($tenant, $filters, $start, $end)->count(),
+        ];
+    }
+
+    public function accountBalancesForExport(Tenant $tenant, array $filters): Generator
+    {
+        if (! $this->tablesReady()) {
+            throw new LoyaltyAnalyticsExportException('Aplica las migraciones de lealtad para exportar este reporte.');
+        }
+
+        [$start, $end, $endExclusive] = $this->boundaries($filters);
+        $accountIds = $this->filteredAccountIds($tenant, $filters, $start, $end);
+
+        foreach ($this->accountRowsQuery($tenant, $filters, $start, $endExclusive, $accountIds)->cursor() as $row) {
+            yield $this->formatAccountBalanceRow($row);
+        }
+    }
+
+    public function movementsForExport(Tenant $tenant, array $filters): Generator
+    {
+        if (! $this->tablesReady()) {
+            throw new LoyaltyAnalyticsExportException('Aplica las migraciones de lealtad para exportar este reporte.');
+        }
+
+        [$start, $end] = $this->boundaries($filters);
+
+        foreach ($this->movementRowsQuery($tenant, $filters, $start, $end)->cursor() as $row) {
+            yield $this->formatMovementRow($row);
+        }
+    }
+
+    private function accountRows(Tenant $tenant, array $filters, CarbonImmutable $start, CarbonImmutable $endExclusive, ?array $accountIds): Collection
+    {
+        return $this->accountRowsQuery($tenant, $filters, $start, $endExclusive, $accountIds)
+            ->get()
+            ->map(fn (object $row): array => (array) $row);
+    }
+
+    private function accountRowsQuery(Tenant $tenant, array $filters, CarbonImmutable $start, CarbonImmutable $endExclusive, ?array $accountIds): Builder
     {
         $snapshot = $this->snapshotQuery($tenant, $endExclusive);
-        $period = $this->periodQuery($tenant, CarbonImmutable::parse($filters['date_from'], 'UTC')->startOfDay(), CarbonImmutable::parse($filters['date_to'], 'UTC')->endOfDay());
+        $period = $this->periodQuery($tenant, $start, CarbonImmutable::parse($filters['date_to'], 'UTC')->endOfDay());
 
-        $query = DB::table('loyalty_accounts')
+        return DB::table('loyalty_accounts')
             ->join('loyalty_cards', 'loyalty_cards.id', '=', 'loyalty_accounts.card_id')
             ->join('customers', 'customers.id', '=', 'loyalty_cards.customer_id')
             ->join('loyalty_programs', 'loyalty_programs.id', '=', 'loyalty_accounts.program_id')
@@ -154,10 +257,54 @@ final readonly class LoyaltyAnalyticsReadService
                 COALESCE(period.movement_count, 0) as period_movements
             ')
             ->orderBy('customers.first_name')
-            ->orderBy('customers.last_name')
-            ->get();
+            ->orderBy('customers.last_name');
+    }
 
-        return $query->map(fn (object $row): array => (array) $row);
+    private function balanceFromRow(object $row): LoyaltyBalance
+    {
+        try {
+            return LoyaltyBalance::fromAggregate((array) $row);
+        } catch (Throwable) {
+            throw new LoyaltyAnalyticsExportException('Los saldos del ledger no son coherentes; el reporte no puede exportarse.');
+        }
+    }
+
+    private function formatAccountBalanceRow(object $row): array
+    {
+        $balance = $this->balanceFromRow($row);
+
+        return [
+            'customer' => (string) $row->customer_name,
+            'customer_public_id' => (string) $row->customer_public_id,
+            'program' => (string) $row->program_name,
+            'program_status' => (bool) $row->program_active ? 'Activo' : 'Inactivo',
+            'available_points' => $balance->availablePoints,
+            'historical_points' => $balance->historicalPoints,
+            'expired_points' => $balance->expiredPoints,
+            'reverted_points' => $balance->revertedPoints,
+            'adjustment_points' => $balance->adjustmentPoints,
+            'visits' => $balance->visits,
+            'period_movements' => (int) $row->period_movements,
+        ];
+    }
+
+    private function formatMovementRow(object $row): array
+    {
+        $credited = (int) $row->credited_points;
+        $debited = (int) $row->debited_points;
+
+        return [
+            'public_id' => (string) $row->public_id,
+            'date' => CarbonImmutable::parse($row->created_at, 'UTC')->toDateString(),
+            'type' => (string) $row->movement_type,
+            'type_label' => LoyaltyAnalyticsDefinitions::movementLabel((string) $row->movement_type),
+            'customer' => (string) $row->customer_name,
+            'customer_public_id' => (string) $row->customer_public_id,
+            'program' => (string) $row->program_name,
+            'credited_points' => $credited,
+            'debited_points' => $debited,
+            'net_points' => $credited - $debited,
+        ];
     }
 
     private function snapshotQuery(Tenant $tenant, CarbonImmutable $endExclusive): Builder
@@ -367,22 +514,7 @@ final readonly class LoyaltyAnalyticsReadService
         $programs = [];
 
         foreach ($accountRows as $index => $row) {
-            $key = (string) $row['program_public_id'];
-
-            if (! isset($programs[$key])) {
-                $programs[$key] = [
-                    'public_id' => $key,
-                    'name' => (string) $row['program_name'],
-                    'active' => (bool) $row['program_active'],
-                    'accounts' => 0,
-                    'accounts_with_activity' => 0,
-                    'available_points' => 0,
-                ];
-            }
-
-            $programs[$key]['accounts']++;
-            $programs[$key]['accounts_with_activity'] += (int) $row['period_movements'] > 0 ? 1 : 0;
-            $programs[$key]['available_points'] += $balances[$index]->availablePoints;
+            $this->accumulateProgramShare($programs, (object) $row, $balances[$index]);
         }
 
         return collect($programs)
@@ -391,11 +523,40 @@ final readonly class LoyaltyAnalyticsReadService
             ->all();
     }
 
+    private function accumulateProgramShare(array &$programs, object $row, LoyaltyBalance $balance): void
+    {
+        $key = (string) $row->program_public_id;
+
+        if (! isset($programs[$key])) {
+            $programs[$key] = [
+                'public_id' => $key,
+                'name' => (string) $row->program_name,
+                'active' => (bool) $row->program_active,
+                'accounts' => 0,
+                'accounts_with_activity' => 0,
+                'available_points' => 0,
+            ];
+        }
+
+        $programs[$key]['accounts']++;
+        $programs[$key]['accounts_with_activity'] += (int) $row->period_movements > 0 ? 1 : 0;
+        $programs[$key]['available_points'] += $balance->availablePoints;
+    }
+
     private function movements(Tenant $tenant, array $filters, CarbonImmutable $start, CarbonImmutable $end, int $perPage, int $page): array
+    {
+        return $this->movementRowsQuery($tenant, $filters, $start, $end)
+            ->paginate($perPage, ['*'], 'page', $page)
+            ->through(fn (object $row): array => $this->formatMovementRow($row))
+            ->withQueryString()
+            ->toArray();
+    }
+
+    private function movementRowsQuery(Tenant $tenant, array $filters, CarbonImmutable $start, CarbonImmutable $end): Builder
     {
         $movement = $this->movementExpression('entries');
 
-        $rows = $this->entryQuery($tenant, $filters, $start, $end)
+        return $this->entryQuery($tenant, $filters, $start, $end)
             ->selectRaw('
                 entries.public_id as public_id,
                 entries.created_at as created_at,
@@ -407,24 +568,28 @@ final readonly class LoyaltyAnalyticsReadService
                 CASE WHEN entries.delta_points < 0 THEN -entries.delta_points ELSE 0 END as debited_points
             ', ['$.movement_type'])
             ->orderByDesc('entries.created_at')
-            ->orderByDesc('entries.id')
-            ->paginate($perPage, ['*'], 'page', $page)
-            ->through(fn (object $row): array => [
-                'public_id' => (string) $row->public_id,
-                'date' => CarbonImmutable::parse($row->created_at, 'UTC')->toDateString(),
-                'type' => (string) $row->movement_type,
-                'type_label' => LoyaltyAnalyticsDefinitions::movementLabel((string) $row->movement_type),
-                'customer_public_id' => (string) $row->customer_public_id,
-                'customer_name' => (string) $row->customer_name,
-                'program_name' => (string) $row->program_name,
-                'credited_points' => (int) $row->credited_points,
-                'debited_points' => (int) $row->debited_points,
-                'net_points' => (int) $row->credited_points - (int) $row->debited_points,
-            ])
-            ->withQueryString()
-            ->toArray();
+            ->orderByDesc('entries.id');
+    }
 
-        return $rows;
+    private function exportReportOptions(): array
+    {
+        return collect(LoyaltyAnalyticsDefinitions::EXPORT_REPORTS)
+            ->map(fn (array $definition, string $value): array => [
+                'value' => $value,
+                'label' => $definition['label'],
+                'description' => $definition['description'],
+                'formats' => $definition['formats'],
+            ])
+            ->values()
+            ->all();
+    }
+
+    private function exportFormatOptions(): array
+    {
+        return [
+            ['value' => 'csv', 'label' => 'CSV'],
+            ['value' => 'xlsx', 'label' => 'Excel (.xlsx)'],
+        ];
     }
 
     private function programOptions(Tenant $tenant): array
@@ -445,6 +610,15 @@ final readonly class LoyaltyAnalyticsReadService
     private function movementExpression(string $alias): string
     {
         return 'JSON_UNQUOTE(JSON_EXTRACT('.$alias.'.metadata, ?))';
+    }
+
+    private function boundaries(array $filters): array
+    {
+        return [
+            CarbonImmutable::parse($filters['date_from'], 'UTC')->startOfDay(),
+            CarbonImmutable::parse($filters['date_to'], 'UTC')->endOfDay(),
+            CarbonImmutable::parse($filters['date_to'], 'UTC')->addDay()->startOfDay(),
+        ];
     }
 
     private function granularity(CarbonImmutable $start, CarbonImmutable $end): string
@@ -528,6 +702,8 @@ final readonly class LoyaltyAnalyticsReadService
                 'movements' => [],
                 'statuses' => [],
                 'per_page' => LoyaltyAnalyticsDefinitions::PER_PAGE,
+                'export_reports' => $this->exportReportOptions(),
+                'export_formats' => $this->exportFormatOptions(),
             ],
             'notice' => $notice,
         ];

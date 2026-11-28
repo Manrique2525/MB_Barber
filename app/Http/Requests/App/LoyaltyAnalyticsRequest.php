@@ -21,18 +21,18 @@ class LoyaltyAnalyticsRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $today = CarbonImmutable::now('UTC')->toDateString();
-        $dateFrom = (string) $this->query('date_from', '');
-        $dateTo = (string) $this->query('date_to', '');
+        $dateFrom = $this->stringQuery('date_from', '');
+        $dateTo = $this->stringQuery('date_to', '');
 
         $dateFrom = $this->validDate($dateFrom)
             ? $dateFrom
             : CarbonImmutable::now('UTC')->subDays(29)->toDateString();
         $dateTo = $this->validDate($dateTo) ? $dateTo : $today;
 
-        $program = trim((string) $this->query('program', 'all'));
-        $movement = (string) $this->query('movement', 'all');
-        $status = (string) $this->query('status', 'all');
-        $perPage = (int) $this->query('per_page', 15);
+        $program = $this->stringQuery('program', 'all');
+        $movement = $this->stringQuery('movement', 'all');
+        $status = $this->stringQuery('status', 'all');
+        $perPage = $this->integerQuery('per_page', 15);
 
         $this->merge([
             'date_from' => $dateFrom,
@@ -89,6 +89,22 @@ class LoyaltyAnalyticsRequest extends FormRequest
             'status.in' => 'El estado seleccionado no es válido.',
             'per_page.in' => 'La cantidad de resultados por página no es válida.',
         ];
+    }
+
+    protected function stringQuery(string $key, string $default): string
+    {
+        $value = $this->query($key, $default);
+
+        return is_scalar($value) ? trim((string) $value) : $default;
+    }
+
+    protected function integerQuery(string $key, int $default): int
+    {
+        $value = $this->query($key, $default);
+
+        return is_scalar($value) && filter_var($value, FILTER_VALIDATE_INT) !== false
+            ? (int) $value
+            : $default;
     }
 
     private function validDate(string $date): bool

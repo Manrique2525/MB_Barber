@@ -147,6 +147,8 @@ Route::prefix('app/{tenantSlug}')
 
             Route::get('/loyalty/analytics', [LoyaltyAnalyticsController::class, 'index'])
                 ->name('app.loyalty.analytics');
+            Route::get('/loyalty/analytics/export', [LoyaltyAnalyticsController::class, 'export'])
+                ->name('app.loyalty.analytics.export');
             Route::get('/loyalty/operations', [LoyaltyOperationsController::class, 'index'])
                 ->name('app.loyalty.operations');
             Route::get('/loyalty/accounts/{account}', [LoyaltyOperationsController::class, 'account'])

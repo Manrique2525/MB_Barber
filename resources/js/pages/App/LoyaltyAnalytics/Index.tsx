@@ -4,7 +4,13 @@ import Pagination from '@/components/app/Pagination';
 import PageHeader from '@/components/app/PageHeader';
 import StatCard from '@/components/app/StatCard';
 import AppLayout from '@/layouts/AppLayout';
-import type { LoyaltyAnalyticsFilters, LoyaltyAnalyticsProps, SharedProps } from '@/types';
+import type {
+    LoyaltyAnalyticsExportFormat,
+    LoyaltyAnalyticsExportReport,
+    LoyaltyAnalyticsFilters,
+    LoyaltyAnalyticsProps,
+    SharedProps,
+} from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
@@ -35,6 +41,10 @@ export default function LoyaltyAnalyticsIndex({
     const [status, setStatus] = useState<LoyaltyAnalyticsFilters['status']>(filters.status);
     const [perPage, setPerPage] = useState(String(filters.per_page));
     const [loading, setLoading] = useState(false);
+    const [exportReport, setExportReport] = useState<LoyaltyAnalyticsExportReport>('summary');
+    const [exportFormat, setExportFormat] = useState<LoyaltyAnalyticsExportFormat>('csv');
+    const [exporting, setExporting] = useState(false);
+    const [exportError, setExportError] = useState('');
 
     useEffect(() => {
         setDateFrom(filters.date_from);
@@ -82,6 +92,70 @@ export default function LoyaltyAnalyticsIndex({
                 onFinish: () => setLoading(false),
             },
         );
+    };
+
+    const selectableReports = options.export_reports.filter((option) =>
+        option.formats.includes(exportFormat),
+    );
+    const selectedReport =
+        selectableReports.find((option) => option.value === exportReport) ?? selectableReports[0];
+
+    const download = async () => {
+        if (exporting || !selectedReport) {
+            return;
+        }
+
+        setExporting(true);
+        setExportError('');
+
+        const params = new URLSearchParams(queryFor());
+        params.set('report', selectedReport.value);
+        params.set('format', exportFormat);
+
+        try {
+            const response = await fetch(`${base}/export?${params.toString()}`, {
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                let message = 'No se pudo generar la exportación.';
+
+                try {
+                    const payload: unknown = await response.json();
+
+                    if (
+                        typeof payload === 'object' &&
+                        payload !== null &&
+                        'message' in payload &&
+                        typeof payload.message === 'string'
+                    ) {
+                        message = payload.message;
+                    }
+                } catch {}
+
+                setExportError(message);
+
+                return;
+            }
+
+            const blob = await response.blob();
+            const disposition = response.headers.get('Content-Disposition') ?? '';
+            const filename =
+                disposition.match(/filename="([^"]+)"/)?.[1] ?? `reporte.${exportFormat}`;
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        } catch {
+            setExportError('No se pudo generar la exportación.');
+        } finally {
+            setExporting(false);
+        }
     };
 
     const pageUrl = (page: number) => `${base}?${queryFor(page)}`;
@@ -238,6 +312,82 @@ export default function LoyaltyAnalyticsIndex({
             ) : (
                 <>
                     <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{notice}</p>
+
+                    <Card
+                        title="Exportar reporte"
+                        bodyClassName="p-5 sm:p-6"
+                        className="mb-6"
+                        actions={
+                            <span className="text-xs">
+                                {exporting
+                                    ? 'Generando archivo…'
+                                    : 'Los filtros actuales se aplican al archivo'}
+                            </span>
+                        }
+                    >
+                        {exportError && (
+                            <div
+                                role="alert"
+                                className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+                            >
+                                {exportError}
+                            </div>
+                        )}
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                            <label className="flex flex-col gap-2 text-sm">
+                                <span className="text-gray-600 dark:text-gray-300">
+                                    Reporte a exportar
+                                </span>
+                                <select
+                                    value={selectedReport?.value ?? 'summary'}
+                                    onChange={(event) =>
+                                        setExportReport(
+                                            event.target.value as LoyaltyAnalyticsExportReport,
+                                        )
+                                    }
+                                    className="input"
+                                >
+                                    {selectableReports.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label className="flex flex-col gap-2 text-sm">
+                                <span className="text-gray-600 dark:text-gray-300">Formato</span>
+                                <select
+                                    value={exportFormat}
+                                    onChange={(event) =>
+                                        setExportFormat(
+                                            event.target.value as LoyaltyAnalyticsExportFormat,
+                                        )
+                                    }
+                                    className="input"
+                                >
+                                    {options.export_formats.map((option) => (
+                                        <option key={option.value} value={option.value}>
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <div className="flex flex-col justify-end gap-2 text-sm">
+                                <button
+                                    type="button"
+                                    onClick={download}
+                                    className="btn-primary"
+                                    disabled={exporting || loading || !selectedReport}
+                                >
+                                    {exporting ? 'Exportando…' : 'Descargar exportación'}
+                                </button>
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    {selectedReport?.description ??
+                                        'Selecciona un reporte disponible.'}
+                                </span>
+                            </div>
+                        </div>
+                    </Card>
 
                     <div className="grid grid-cols-12 gap-4 md:gap-6">
                         <div className="col-span-12 sm:col-span-6 xl:col-span-3">

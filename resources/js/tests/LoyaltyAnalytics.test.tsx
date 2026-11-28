@@ -1,10 +1,13 @@
 import LoyaltyAnalyticsIndex from '@/pages/App/LoyaltyAnalytics/Index';
 import type { LoyaltyAnalyticsProps } from '@/types';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { routerGet } = vi.hoisted(() => ({ routerGet: vi.fn() }));
+const { routerGet, fetchMock } = vi.hoisted(() => ({
+    routerGet: vi.fn(),
+    fetchMock: vi.fn(),
+}));
 
 vi.mock('@inertiajs/react', () => ({
     Head: ({ children }: { children?: ReactNode }) => <>{children}</>,
@@ -135,6 +138,30 @@ const props = {
         ],
         statuses: [{ value: 'all', label: 'Todos los estados' }],
         per_page: [15, 25, 50],
+        export_reports: [
+            {
+                value: 'summary',
+                label: 'Resumen de cuentas de lealtad',
+                description: 'Indicadores contables del periodo.',
+                formats: ['csv', 'xlsx'],
+            },
+            {
+                value: 'movements',
+                label: 'Movimientos del ledger',
+                description: 'Movimientos contabilizados con fechas, tipos y puntos.',
+                formats: ['csv', 'xlsx'],
+            },
+            {
+                value: 'all',
+                label: 'Todos los reportes',
+                description: 'Libro completo en Excel.',
+                formats: ['xlsx'],
+            },
+        ],
+        export_formats: [
+            { value: 'csv', label: 'CSV' },
+            { value: 'xlsx', label: 'Excel (.xlsx)' },
+        ],
     },
     notice: 'Reporte de solo lectura.',
 } as unknown as LoyaltyAnalyticsProps;
@@ -142,6 +169,11 @@ const props = {
 describe('analítica de lealtad', () => {
     beforeEach(() => {
         routerGet.mockReset();
+        fetchMock.mockReset();
+        global.fetch = fetchMock as unknown as typeof fetch;
+        vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:exportacion');
+        vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
         window.history.pushState({}, '', '/app/acme/loyalty/analytics');
     });
 
@@ -153,7 +185,8 @@ describe('analítica de lealtad', () => {
         expect(screen.getAllByText('250 pts')).toHaveLength(2);
         expect(screen.getByText('Ana Lealtad')).toBeTruthy();
         expect(screen.getByText(/D-05 pendiente/)).toBeTruthy();
-        expect(screen.queryByText(/Canjear|Redimir|Ajustar|Exportar/)).toBeNull();
+        expect(screen.getByText('Exportar reporte')).toBeTruthy();
+        expect(screen.queryByText(/Canjear|Redimir|Ajustar/)).toBeNull();
     });
 
     it('muestra estados vacíos cuando no hay datos en el periodo', () => {
@@ -189,5 +222,54 @@ describe('analítica de lealtad', () => {
             {},
             expect.objectContaining({ preserveState: true }),
         );
+    });
+
+    it('descarga el reporte seleccionado con los filtros actuales', async () => {
+        fetchMock.mockResolvedValueOnce({
+            ok: true,
+            blob: vi
+                .fn()
+                .mockResolvedValue(new Blob(['contenido'], { type: 'application/octet-stream' })),
+            headers: { get: vi.fn().mockReturnValue('attachment; filename="reporte.xlsx"') },
+            json: vi.fn(),
+        });
+
+        render(<LoyaltyAnalyticsIndex {...props} />);
+
+        fireEvent.change(screen.getByLabelText('Reporte a exportar'), {
+            target: { value: 'movements' },
+        });
+        fireEvent.change(screen.getByLabelText('Formato'), {
+            target: { value: 'xlsx' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Descargar exportación' }));
+
+        await waitFor(() =>
+            expect(fetchMock).toHaveBeenCalledWith(
+                '/app/acme/loyalty/analytics/export?date_from=2026-11-01&date_to=2026-11-30&program=all&movement=all&status=all&per_page=15&report=movements&format=xlsx',
+                { credentials: 'same-origin' },
+            ),
+        );
+        expect(URL.createObjectURL).toHaveBeenCalled();
+        expect(URL.revokeObjectURL).toHaveBeenCalled();
+    });
+
+    it('muestra el error seguro cuando la exportación supera el límite', async () => {
+        fetchMock.mockResolvedValueOnce({
+            ok: false,
+            json: vi.fn().mockResolvedValue({
+                message: 'La exportación supera el límite de 5.000 registros.',
+            }),
+            blob: vi.fn(),
+            headers: { get: vi.fn() },
+        });
+
+        render(<LoyaltyAnalyticsIndex {...props} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Descargar exportación' }));
+
+        const alert = await screen.findByRole('alert');
+
+        expect(alert.textContent).toContain('La exportación supera el límite');
+        expect(URL.createObjectURL).not.toHaveBeenCalled();
     });
 });

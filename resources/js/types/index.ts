@@ -1018,6 +1018,18 @@ export interface LoyaltyAnalyticsFilters {
     per_page: number;
 }
 
+export type LoyaltyAnalyticsExportReport =
+    'summary' | 'account_balances' | 'movements' | 'expirations' | 'programs' | 'series' | 'all';
+
+export type LoyaltyAnalyticsExportFormat = 'csv' | 'xlsx';
+
+export interface LoyaltyAnalyticsExportOption {
+    value: LoyaltyAnalyticsExportReport;
+    label: string;
+    description: string;
+    formats: LoyaltyAnalyticsExportFormat[];
+}
+
 export interface LoyaltyAnalyticsKpis {
     accounts: number;
     accounts_with_activity: number;
@@ -1096,6 +1108,8 @@ export interface LoyaltyAnalyticsProps extends SharedProps {
         movements: LoyaltyOperationsOption[];
         statuses: LoyaltyOperationsOption[];
         per_page: number[];
+        export_reports: LoyaltyAnalyticsExportOption[];
+        export_formats: { value: LoyaltyAnalyticsExportFormat; label: string }[];
     };
     notice: string;
 }
