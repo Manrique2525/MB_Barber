@@ -19,31 +19,9 @@ final class OperationalActivityService
 
     public const PER_PAGE = [15, 25, 50];
 
-    private const ACTIVE_STATUSES = [
-        Appointment::STATUS_PENDING,
-        Appointment::STATUS_CONFIRMED,
-        Appointment::STATUS_CHECKED_IN,
-        Appointment::STATUS_IN_SERVICE,
-    ];
-
-    private const OVERDUE_STATUSES = [
-        Appointment::STATUS_PENDING,
-        Appointment::STATUS_CONFIRMED,
-    ];
-
-    private const LIVE_STATUSES = [
-        Appointment::STATUS_CHECKED_IN,
-        Appointment::STATUS_IN_SERVICE,
-    ];
-
-    private const TERMINAL_COLUMNS = [
-        Appointment::STATUS_CANCELLED => 'cancelled_at_utc',
-        Appointment::STATUS_COMPLETED => 'completed_at_utc',
-        Appointment::STATUS_NO_SHOW => 'no_show_at_utc',
-    ];
-
     public function __construct(
         private readonly TenantTimezoneResolver $timezoneResolver,
+        private readonly AppointmentDayScope $scope,
     ) {}
 
     /** @param array<string, mixed> $filters */
@@ -51,13 +29,13 @@ final class OperationalActivityService
     {
         $now = CarbonImmutable::now('UTC');
         $tenantTimezone = $this->timezoneResolver->resolve($tenant);
-        $timezones = $this->timezones($tenant, $tenantTimezone);
-        $bounds = $this->dayBounds((string) $filters['date'], $timezones);
-        $base = $this->baseQuery($tenant, $filters, $context);
+        $timezones = $this->scope->timezones($tenant, $tenantTimezone);
+        $bounds = $this->scope->dayBounds((string) $filters['date'], $timezones);
+        $base = $this->scope->baseQuery($tenant, $filters, $context);
 
         return [
             'available' => true,
-            'generated_at' => $this->localMoment($now, $tenantTimezone),
+            'generated_at' => $this->scope->localMoment($now, $tenantTimezone),
             'date' => (string) $filters['date'],
             'timezone' => $tenantTimezone,
             'scope' => $context->mustLimitToOwnBarber() ? 'own_barber' : 'tenant',
@@ -78,96 +56,6 @@ final class OperationalActivityService
         ];
     }
 
-    /** @return list<string> */
-    private function timezones(Tenant $tenant, string $tenantTimezone): array
-    {
-        $timezones = [$tenantTimezone];
-
-        foreach (Branch::query()->where('tenant_id', $tenant->id)->pluck('timezone') as $timezone) {
-            if ($timezone === null || $timezone === '') {
-                continue;
-            }
-
-            $timezones[] = $this->safeTimezone((string) $timezone, $tenantTimezone);
-        }
-
-        foreach (Appointment::query()->where('tenant_id', $tenant->id)->distinct()->pluck('local_timezone') as $timezone) {
-            $timezones[] = $this->safeTimezone((string) $timezone, $tenantTimezone);
-        }
-
-        return array_values(array_unique($timezones));
-    }
-
-    private function safeTimezone(string $timezone, string $fallback): string
-    {
-        try {
-            return $this->timezoneResolver->assertValidTimezone($timezone);
-        } catch (\InvalidArgumentException) {
-            return $fallback;
-        }
-    }
-
-    /** @param list<string> $timezones @return array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}> */
-    private function dayBounds(string $date, array $timezones): array
-    {
-        $bounds = [];
-
-        foreach ($timezones as $timezone) {
-            $bounds[$timezone] = [
-                'start' => CarbonImmutable::parse($date.' 00:00:00', $timezone)->utc(),
-                'end_exclusive' => CarbonImmutable::parse($date.' 00:00:00', $timezone)->addDay()->utc(),
-            ];
-        }
-
-        return $bounds;
-    }
-
-    /** @param array<string, mixed> $filters */
-    private function baseQuery(Tenant $tenant, array $filters, TenantContext $context): Builder
-    {
-        $query = Appointment::query()->where('appointments.tenant_id', $tenant->id);
-        $branchId = $this->resolveId(Branch::class, (string) $filters['branch'], $tenant);
-        $barberId = $this->resolveId(Barber::class, (string) $filters['barber'], $tenant);
-        $appointmentId = $this->resolveId(Appointment::class, (string) $filters['appointment'], $tenant);
-
-        if ($branchId !== null) {
-            $query->where('appointments.branch_id', $branchId);
-        }
-
-        if ($context->mustLimitToOwnBarber()) {
-            $ownBarber = $context->ownBarber();
-            $requestedBarber = (string) $filters['barber'];
-
-            if ($ownBarber === null || ($requestedBarber !== 'all' && $requestedBarber !== $ownBarber->public_id)) {
-                $query->whereRaw('1 = 0');
-            } else {
-                $query->where('appointments.barber_id', $ownBarber->id);
-            }
-        } elseif ($barberId !== null) {
-            $query->where('appointments.barber_id', $barberId);
-        }
-
-        if ($appointmentId !== null) {
-            $query->where('appointments.id', $appointmentId);
-        }
-
-        return $query;
-    }
-
-    private function resolveId(string $modelClass, string $publicId, Tenant $tenant): ?int
-    {
-        if ($publicId === '' || $publicId === 'all') {
-            return null;
-        }
-
-        $id = $modelClass::query()
-            ->where('tenant_id', $tenant->id)
-            ->where('public_id', $publicId)
-            ->value('id');
-
-        return $id === null ? null : (int) $id;
-    }
-
     /** @param array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}> $bounds */
     private function summary(Builder $base, array $bounds, CarbonImmutable $now): array
     {
@@ -184,7 +72,7 @@ final class OperationalActivityService
 
         foreach ($definitions as $section => [$label, $tone]) {
             $query = clone $base;
-            $this->applySection($query, $section, $bounds, $now);
+            $this->scope->applySection($query, $section, $bounds, $now);
             $count = $query->count();
             $total += $count;
             $summary[] = [
@@ -218,7 +106,7 @@ final class OperationalActivityService
         Tenant $tenant,
     ): array {
         $query = clone $base;
-        $this->applySection($query, (string) $filters['section'], $bounds, $now);
+        $this->scope->applySection($query, (string) $filters['section'], $bounds, $now);
 
         $paginator = $query
             ->select([
@@ -276,7 +164,7 @@ final class OperationalActivityService
     /** @return array<string, mixed> */
     private function item(Appointment $appointment, CarbonImmutable $now, TenantContext $context, Tenant $tenant): array
     {
-        $timezone = $this->safeTimezone($appointment->local_timezone, $this->timezoneResolver->resolve($tenant));
+        $timezone = $this->scope->safeTimezone($appointment->local_timezone, $this->timezoneResolver->resolve($tenant));
         $section = $this->sectionFor($appointment, $now);
         $priority = $this->priorityFor($section, $appointment, $now);
         $branch = $appointment->branch;
@@ -309,7 +197,7 @@ final class OperationalActivityService
             'branch' => $branch === null ? null : [
                 'public_id' => $branch->public_id,
                 'name' => $branch->name,
-                'timezone' => $this->safeTimezone(
+                'timezone' => $this->scope->safeTimezone(
                     $branch->timezone ?: $this->timezoneResolver->resolve($tenant),
                     $this->timezoneResolver->resolve($tenant),
                 ),
@@ -338,7 +226,7 @@ final class OperationalActivityService
     /** @return array<string, string|null> */
     private function event(Appointment $appointment, string $timezone): array
     {
-        $column = self::TERMINAL_COLUMNS[$appointment->status] ?? null;
+        $column = AppointmentDayScope::TERMINAL_COLUMNS[$appointment->status] ?? null;
         $moment = $column === null ? null : $appointment->{$column};
 
         if (! $moment instanceof CarbonImmutable && $moment !== null) {
@@ -359,15 +247,15 @@ final class OperationalActivityService
 
     private function sectionFor(Appointment $appointment, CarbonImmutable $now): string
     {
-        if (in_array($appointment->status, self::LIVE_STATUSES, true)) {
+        if (in_array($appointment->status, AppointmentDayScope::LIVE_STATUSES, true)) {
             return 'attention';
         }
 
-        if (in_array($appointment->status, self::OVERDUE_STATUSES, true)) {
+        if (in_array($appointment->status, AppointmentDayScope::OVERDUE_STATUSES, true)) {
             return $appointment->start_at_utc->lessThan($now) ? 'attention' : 'upcoming';
         }
 
-        return in_array($appointment->status, array_keys(self::TERMINAL_COLUMNS), true)
+        return in_array($appointment->status, array_keys(AppointmentDayScope::TERMINAL_COLUMNS), true)
             ? $appointment->status
             : 'upcoming';
     }
@@ -422,7 +310,7 @@ final class OperationalActivityService
             route('app.activity.index', $route + [
                 'date' => $this->timezoneResolver->toLocal(
                     $appointment->start_at_utc,
-                    $this->safeTimezone($appointment->local_timezone, $this->timezoneResolver->resolve($tenant)),
+                    $this->scope->safeTimezone($appointment->local_timezone, $this->timezoneResolver->resolve($tenant)),
                 )->toDateString(),
                 'appointment' => $appointment->public_id,
             ], false),
@@ -518,102 +406,6 @@ final class OperationalActivityService
         ];
     }
 
-    /** @param array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}> $bounds */
-    private function applySection(Builder $query, string $section, array $bounds, CarbonImmutable $now): void
-    {
-        switch ($section) {
-            case 'attention':
-                $this->applyScheduleWindow($query, $bounds);
-                $query->where(function (Builder $outer) use ($now): void {
-                    $outer->whereIn('appointments.status', self::LIVE_STATUSES)
-                        ->orWhere(function (Builder $late) use ($now): void {
-                            $late->whereIn('appointments.status', self::OVERDUE_STATUSES)
-                                ->where('appointments.start_at_utc', '<', $now);
-                        });
-                });
-                break;
-            case 'upcoming':
-                $this->applyScheduleWindow($query, $bounds);
-                $query->whereIn('appointments.status', self::OVERDUE_STATUSES)
-                    ->where('appointments.start_at_utc', '>=', $now);
-                break;
-            case 'cancelled':
-            case 'completed':
-            case 'no_show':
-                $query->where('appointments.status', $section)
-                    ->whereNotNull('appointments.'.self::TERMINAL_COLUMNS[$section]);
-                $this->applyEventWindow($query, $bounds, self::TERMINAL_COLUMNS[$section]);
-                break;
-            case 'all':
-            default:
-                $query->where(function (Builder $outer) use ($bounds): void {
-                    $outer->where(function (Builder $active) use ($bounds): void {
-                        $active->whereIn('appointments.status', self::ACTIVE_STATUSES);
-                        $this->applyScheduleWindow($active, $bounds);
-                    })->orWhere(function (Builder $terminal) use ($bounds): void {
-                        $terminal->where(function (Builder $statuses): void {
-                            foreach (self::TERMINAL_COLUMNS as $status => $column) {
-                                $statuses->orWhere(function (Builder $one) use ($status, $column): void {
-                                    $one->where('appointments.status', $status)
-                                        ->whereNotNull('appointments.'.$column);
-                                });
-                            }
-                        });
-                        $this->applyAnyEventWindow($terminal, $bounds);
-                    });
-                });
-                break;
-        }
-    }
-
-    /** @param array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}> $bounds */
-    private function applyScheduleWindow(Builder $query, array $bounds): void
-    {
-        $query->where(function (Builder $outer) use ($bounds): void {
-            foreach ($bounds as $timezone => $range) {
-                $outer->orWhere(function (Builder $inner) use ($timezone, $range): void {
-                    $inner->where('appointments.local_timezone', $timezone)
-                        ->where('appointments.start_at_utc', '>=', $range['start'])
-                        ->where('appointments.start_at_utc', '<', $range['end_exclusive']);
-                });
-            }
-        });
-    }
-
-    /** @param array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}> $bounds */
-    private function applyEventWindow(Builder $query, array $bounds, string $column): void
-    {
-        $query->where(function (Builder $outer) use ($bounds, $column): void {
-            foreach ($bounds as $timezone => $range) {
-                $outer->orWhere(function (Builder $inner) use ($timezone, $range, $column): void {
-                    $inner->where('appointments.local_timezone', $timezone)
-                        ->where('appointments.'.$column, '>=', $range['start'])
-                        ->where('appointments.'.$column, '<', $range['end_exclusive']);
-                });
-            }
-        });
-    }
-
-    /** @param array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}> $bounds */
-    private function applyAnyEventWindow(Builder $query, array $bounds): void
-    {
-        $query->where(function (Builder $outer) use ($bounds): void {
-            foreach ($bounds as $timezone => $range) {
-                $outer->orWhere(function (Builder $inner) use ($timezone, $range): void {
-                    $inner->where('appointments.local_timezone', $timezone)
-                        ->where(function (Builder $events) use ($range): void {
-                            foreach (self::TERMINAL_COLUMNS as $column) {
-                                $events->orWhere(function (Builder $one) use ($column, $range): void {
-                                    $one->where('appointments.'.$column, '>=', $range['start'])
-                                        ->where('appointments.'.$column, '<', $range['end_exclusive']);
-                                });
-                            }
-                        });
-                });
-            }
-        });
-    }
-
     private function options(Tenant $tenant, TenantContext $context): array
     {
         $branches = $context->hasPermission('branches.view')
@@ -622,7 +414,7 @@ final class OperationalActivityService
             ])->map(fn (Branch $branch): array => [
                 'value' => $branch->public_id,
                 'label' => $branch->name,
-                'timezone' => $this->safeTimezone(
+                'timezone' => $this->scope->safeTimezone(
                     $branch->timezone ?: $this->timezoneResolver->resolve($tenant),
                     $this->timezoneResolver->resolve($tenant),
                 ),
@@ -684,16 +476,5 @@ final class OperationalActivityService
             : ' Los horarios se muestran en '.$tenantTimezone.'.';
 
         return 'Actividades reales derivadas de citas y sus estados registrados.'.$suffix;
-    }
-
-    /** @return array{date: string, time: string} */
-    private function localMoment(CarbonImmutable $moment, string $timezone): array
-    {
-        $local = $this->timezoneResolver->toLocal($moment, $timezone);
-
-        return [
-            'date' => $local->toDateString(),
-            'time' => $local->format('H:i'),
-        ];
     }
 }

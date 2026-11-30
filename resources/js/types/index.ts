@@ -1778,3 +1778,114 @@ export interface OperationalActivityProps {
 export interface OperationalActivityPageProps extends SharedProps {
     activity: OperationalActivityProps;
 }
+
+export type AppointmentCareActionKind = 'link' | 'unavailable';
+
+export interface AppointmentCareAction {
+    key: string;
+    label: string;
+    kind: AppointmentCareActionKind;
+    href: string | null;
+    method: 'GET' | null;
+    enabled: boolean;
+    reason: string | null;
+}
+
+export interface AppointmentCareTimelineEntry {
+    key: string;
+    label: string;
+    date: string;
+    time: string;
+}
+
+export interface AppointmentCareItem {
+    public_id: string;
+    section: string;
+    section_label: string;
+    status: string;
+    status_label: string;
+    priority: 'high' | 'medium' | 'low';
+    priority_label: string;
+    reason: string;
+    date: string;
+    time: string;
+    end_time: string;
+    timezone: string;
+    timezone_origin: 'branch' | 'tenant';
+    branch: { public_id: string; name: string; timezone: string } | null;
+    barber: { public_id: string; name: string } | null;
+    customer: {
+        public_id: string;
+        display_name: string;
+        email: string | null;
+        phone: string | null;
+        is_active: boolean;
+        is_merged: boolean;
+    } | null;
+    services: { name: string; duration_minutes: number }[];
+    pending_services: string[];
+    notes: string | null;
+    cancellation_reason: string | null;
+    estimated_price: { minor: number; currency: string; notice: string };
+    timeline: AppointmentCareTimelineEntry[];
+    actions: AppointmentCareAction[];
+}
+
+export interface AppointmentCareSummary {
+    key: string;
+    label: string;
+    count: number;
+    tone: 'primary' | 'success' | 'warning' | 'danger' | 'neutral';
+}
+
+export interface AppointmentCareFilters {
+    date: string;
+    branch: string;
+    barber: string;
+    status: string;
+    time_window: string;
+    per_page: number;
+    page: number;
+    appointment: string;
+}
+
+export interface AppointmentCareOption {
+    value: string;
+    label: string;
+}
+
+export interface AppointmentCareBranchOption extends AppointmentCareOption {
+    timezone: string;
+}
+
+export interface AppointmentCareOptions {
+    branches: AppointmentCareBranchOption[];
+    barbers: AppointmentCareOption[];
+    statuses: AppointmentCareOption[];
+    time_windows: AppointmentCareOption[];
+    per_page: number[];
+}
+
+export interface AppointmentCareUnavailable {
+    key: string;
+    label: string;
+    reason: string;
+}
+
+export interface AppointmentCareProps {
+    available: boolean;
+    generated_at: { date: string; time: string };
+    date: string;
+    timezone: string;
+    scope: 'tenant' | 'own_barber';
+    filters: AppointmentCareFilters;
+    options: AppointmentCareOptions;
+    summary: AppointmentCareSummary[];
+    items: Paginated<AppointmentCareItem>;
+    unavailable: AppointmentCareUnavailable[];
+    notice: string;
+}
+
+export interface AppointmentCarePageProps extends SharedProps {
+    care: AppointmentCareProps;
+}

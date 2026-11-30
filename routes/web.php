@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\App\AppointmentCareController;
 use App\Http\Controllers\App\AuditLogController;
 use App\Http\Controllers\App\AvailabilityController;
 use App\Http\Controllers\App\BarberController;
@@ -196,5 +197,8 @@ Route::prefix('app/{tenantSlug}')
 
             Route::get('/actividad', [OperationalActivityController::class, 'index'])
                 ->name('app.activity.index');
+
+            Route::get('/atencion-citas', [AppointmentCareController::class, 'index'])
+                ->name('app.appointments.care.index');
         });
     });
