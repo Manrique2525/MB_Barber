@@ -227,6 +227,16 @@ export default function AppLayout({ children }: PropsWithChildren) {
             label: 'Operación',
             items: [
                 {
+                    label: 'Centro de actividad',
+                    href: `${base}/actividad`,
+                    icon: 'availability',
+                    anyPermissions: [
+                        'appointments.view',
+                        'appointments.view_own',
+                        'appointments.view_all_barbers',
+                    ],
+                },
+                {
                     label: 'Disponibilidad',
                     href: `${base}/availability`,
                     icon: 'availability',

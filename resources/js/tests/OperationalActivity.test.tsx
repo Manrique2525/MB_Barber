@@ -1,0 +1,248 @@
+import OperationalActivityIndex from '@/pages/App/Activity/Index';
+import type {
+    OperationalActivityAction,
+    OperationalActivityItem,
+    OperationalActivityPageProps,
+    OperationalActivityProps,
+} from '@/types';
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+    routerGet: vi.fn(),
+    usePageMock: vi.fn(),
+}));
+
+vi.mock('@inertiajs/react', () => ({
+    Head: ({ title }: { title: string }) => <>{title}</>,
+    Link: ({
+        href,
+        children,
+        'aria-label': ariaLabel,
+    }: {
+        href: string;
+        children: ReactNode;
+        'aria-label'?: string;
+    }) => (
+        <a href={href} aria-label={ariaLabel}>
+            {children}
+        </a>
+    ),
+    router: { get: mocks.routerGet },
+    usePage: () => mocks.usePageMock(),
+}));
+
+vi.mock('@/layouts/AppLayout', () => ({
+    default: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+
+const action = (
+    key: string,
+    label: string,
+    href: string | null = null,
+): OperationalActivityAction => ({
+    key,
+    label,
+    kind: href === null ? 'unavailable' : 'link',
+    href,
+    method: href === null ? null : 'GET',
+    enabled: href !== null,
+    reason: href === null ? 'No existe un flujo implementado.' : null,
+});
+
+const item = (overrides: Partial<OperationalActivityItem> = {}): OperationalActivityItem => ({
+    public_id: '01JACTIVITY00000000000000001',
+    section: 'attention',
+    section_label: 'Requiere atención',
+    status: 'checked_in',
+    status_label: 'Check-in',
+    priority: 'high',
+    priority_label: 'Atención inmediata',
+    reason: 'La cita tiene check-in registrado.',
+    date: '2026-11-28',
+    time: '10:00',
+    end_time: '10:30',
+    timezone: 'America/Santo_Domingo',
+    timezone_origin: 'tenant',
+    event: { label: null, date: null, time: null },
+    branch: { public_id: '01JBRANCH', name: 'Central', timezone: 'America/Santo_Domingo' },
+    barber: { public_id: '01JBARBER', name: 'Luis Pérez' },
+    customer: {
+        public_id: '01JCUSTOMER',
+        display_name: 'Ana Prueba',
+        is_active: true,
+        is_merged: false,
+    },
+    services: [{ name: 'Corte', duration_minutes: 30 }],
+    pending_services: ['Corte'],
+    cancellation_reason: null,
+    actions: [
+        action(
+            'view_activity',
+            'Ver detalle',
+            '/app/mb/actividad?appointment=01JACTIVITY00000000000000001',
+        ),
+        action('view_customer', 'Ver cliente', '/app/mb/customers/01JCUSTOMER'),
+        action('manage_appointment', 'Gestionar cita'),
+    ],
+    ...overrides,
+});
+
+const props = (overrides: Partial<OperationalActivityProps> = {}): OperationalActivityProps =>
+    ({
+        available: true,
+        generated_at: { date: '2026-11-28', time: '11:00' },
+        date: '2026-11-28',
+        timezone: 'America/Santo_Domingo',
+        scope: 'tenant',
+        filters: {
+            date: '2026-11-28',
+            branch: 'all',
+            barber: 'all',
+            section: 'all',
+            per_page: 15,
+            page: 1,
+            appointment: '',
+        },
+        options: {
+            branches: [{ value: '01JBRANCH', label: 'Central', timezone: 'America/Santo_Domingo' }],
+            barbers: [{ value: '01JBARBER', label: 'Luis Pérez' }],
+            sections: [
+                { value: 'all', label: 'Todas las actividades' },
+                { value: 'attention', label: 'Requiere atención' },
+            ],
+            per_page: [15, 25, 50],
+        },
+        summary: [
+            { key: 'all', label: 'Actividades del día', count: 2, tone: 'primary' },
+            { key: 'attention', label: 'Requiere atención', count: 1, tone: 'warning' },
+        ],
+        items: {
+            current_page: 1,
+            data: [item()],
+            from: 1,
+            last_page: 2,
+            per_page: 15,
+            to: 15,
+            total: 16,
+        },
+        unavailable: [
+            {
+                key: 'commercial_follow_up',
+                label: 'Seguimiento comercial',
+                reason: 'No existen ventas, pagos, descuentos ni reembolsos registrados en el sistema.',
+            },
+        ],
+        notice: 'Actividades reales derivadas de citas y sus estados registrados.',
+        ...overrides,
+    }) as unknown as OperationalActivityProps;
+
+const renderActivity = (activity: OperationalActivityProps = props()) =>
+    render(
+        <OperationalActivityIndex {...({ activity } as unknown as OperationalActivityPageProps)} />,
+    );
+
+describe('Centro de actividad operativa', () => {
+    beforeEach(() => {
+        mocks.routerGet.mockReset();
+        mocks.usePageMock.mockReset();
+        window.history.pushState({}, '', '/app/mb/actividad');
+        mocks.usePageMock.mockReturnValue({
+            props: {
+                tenant: { slug: 'mb' },
+                flash: {},
+                errors: {},
+            },
+        });
+    });
+
+    it('muestra actividades reales, prioridades y contexto del cliente', () => {
+        renderActivity();
+
+        expect(screen.getByText('Centro de actividad')).toBeTruthy();
+        expect(screen.getAllByText('Atención inmediata').length).toBeGreaterThan(0);
+        expect(screen.getByText('La cita tiene check-in registrado.')).toBeTruthy();
+        expect(screen.getByText('2026-11-28 10:00–10:30')).toBeTruthy();
+        expect(screen.getByText('Ana Prueba')).toBeTruthy();
+        expect(screen.getByText(/Corte/)).toBeTruthy();
+        expect(screen.getAllByText(/America\/Santo_Domingo/).length).toBeGreaterThan(0);
+        expect(screen.getByRole('link', { name: 'Ver cliente' })).toHaveAttribute(
+            'href',
+            '/app/mb/customers/01JCUSTOMER',
+        );
+    });
+
+    it('no convierte acciones no implementadas en botones', () => {
+        renderActivity();
+
+        expect(screen.getByText(/Gestionar cita: No existe un flujo implementado./)).toBeTruthy();
+        expect(screen.queryByRole('button', { name: 'Gestionar cita' })).toBeNull();
+        expect(screen.getByText('Seguimiento comercial')).toBeTruthy();
+        expect(screen.getByText(/No existen ventas, pagos, descuentos ni reembolsos/)).toBeTruthy();
+    });
+
+    it('muestra estado vacío cuando no hay actividades', () => {
+        renderActivity(
+            props({
+                summary: props().summary.map((entry) => ({ ...entry, count: 0 })),
+                items: {
+                    current_page: 1,
+                    data: [],
+                    from: null,
+                    last_page: 1,
+                    per_page: 15,
+                    to: null,
+                    total: 0,
+                },
+            }),
+        );
+
+        expect(screen.getByText('No hay actividades para estos filtros')).toBeTruthy();
+        expect(screen.queryByText('Ana Prueba')).toBeNull();
+    });
+
+    it('muestra errores de filtros y del servidor', () => {
+        mocks.usePageMock.mockReturnValue({
+            props: {
+                tenant: { slug: 'mb' },
+                flash: { error: 'La sucursal seleccionada no pertenece a este espacio.' },
+                errors: {},
+            },
+        });
+
+        renderActivity();
+
+        expect(screen.getByRole('alert').textContent).toContain(
+            'La sucursal seleccionada no pertenece a este espacio.',
+        );
+    });
+
+    it('aplica filtros y conserva paginación en la URL', () => {
+        renderActivity();
+
+        fireEvent.change(screen.getByLabelText('Tipo de actividad'), {
+            target: { value: 'attention' },
+        });
+        fireEvent.change(screen.getByLabelText('Resultados por página'), {
+            target: { value: '25' },
+        });
+        fireEvent.submit(screen.getByRole('button', { name: 'Aplicar filtros' }).closest('form')!);
+
+        expect(mocks.routerGet).toHaveBeenCalledWith(
+            expect.stringContaining('section=attention'),
+            {},
+            expect.objectContaining({ preserveState: true, preserveScroll: true }),
+        );
+        expect(mocks.routerGet).toHaveBeenCalledWith(
+            expect.stringContaining('per_page=25'),
+            {},
+            expect.any(Object),
+        );
+
+        expect(screen.getByLabelText('Página siguiente')).toHaveAttribute(
+            'href',
+            expect.stringContaining('page=2'),
+        );
+    });
+});

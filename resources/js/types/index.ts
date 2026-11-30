@@ -1680,3 +1680,101 @@ export interface CommissionShowProps extends SharedProps {
     history: CommissionHistoryRecord[];
     can_update: boolean;
 }
+
+export type OperationalActivityActionKind = 'link' | 'unavailable';
+
+export interface OperationalActivityAction {
+    key: string;
+    label: string;
+    kind: OperationalActivityActionKind;
+    href: string | null;
+    method: 'GET' | null;
+    enabled: boolean;
+    reason: string | null;
+}
+
+export interface OperationalActivityItem {
+    public_id: string;
+    section: string;
+    section_label: string;
+    status: string;
+    status_label: string;
+    priority: 'high' | 'medium' | 'low';
+    priority_label: string;
+    reason: string;
+    date: string;
+    time: string;
+    end_time: string;
+    timezone: string;
+    timezone_origin: 'branch' | 'tenant';
+    event: { label: string | null; date: string | null; time: string | null };
+    branch: { public_id: string; name: string; timezone: string } | null;
+    barber: { public_id: string; name: string } | null;
+    customer: {
+        public_id: string;
+        display_name: string;
+        is_active: boolean;
+        is_merged: boolean;
+    } | null;
+    services: { name: string; duration_minutes: number }[];
+    pending_services: string[];
+    cancellation_reason: string | null;
+    actions: OperationalActivityAction[];
+}
+
+export interface OperationalActivitySummary {
+    key: string;
+    label: string;
+    count: number;
+    tone: 'primary' | 'success' | 'warning' | 'danger' | 'neutral';
+}
+
+export interface OperationalActivityFilters {
+    date: string;
+    branch: string;
+    barber: string;
+    section: string;
+    per_page: number;
+    page: number;
+    appointment: string;
+}
+
+export interface OperationalActivityOption {
+    value: string;
+    label: string;
+}
+
+export interface OperationalBranchOption extends OperationalActivityOption {
+    timezone: string;
+}
+
+export interface OperationalActivityOptions {
+    branches: OperationalBranchOption[];
+    barbers: OperationalActivityOption[];
+    sections: OperationalActivityOption[];
+    per_page: number[];
+}
+
+export interface OperationalActivityUnavailable {
+    key: string;
+    label: string;
+    reason: string;
+}
+
+export interface OperationalActivityProps {
+    available: boolean;
+    generated_at: { date: string; time: string };
+    date: string;
+    timezone: string;
+    scope: 'tenant' | 'own_barber';
+    filters: OperationalActivityFilters;
+    options: OperationalActivityOptions;
+    summary: OperationalActivitySummary[];
+    items: Paginated<OperationalActivityItem>;
+    unavailable: OperationalActivityUnavailable[];
+    notice: string;
+}
+
+export interface OperationalActivityPageProps extends SharedProps {
+    activity: OperationalActivityProps;
+}

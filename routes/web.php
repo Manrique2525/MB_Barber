@@ -18,6 +18,7 @@ use App\Http\Controllers\App\LoyaltyAnalyticsController;
 use App\Http\Controllers\App\LoyaltyCardController;
 use App\Http\Controllers\App\LoyaltyOperationsController;
 use App\Http\Controllers\App\LoyaltyProgramController;
+use App\Http\Controllers\App\OperationalActivityController;
 use App\Http\Controllers\App\ServiceController;
 use App\Http\Controllers\App\TenantSettingsController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -192,5 +193,8 @@ Route::prefix('app/{tenantSlug}')
 
             Route::get('/availability', [AvailabilityController::class, 'index'])->name('app.availability.index');
             Route::get('/availability/slots', [AvailabilityController::class, 'show'])->name('app.availability.show');
+
+            Route::get('/actividad', [OperationalActivityController::class, 'index'])
+                ->name('app.activity.index');
         });
     });
