@@ -9,6 +9,7 @@ import type {
     OperationalActivityItem,
     OperationalActivityLiveAlert,
     OperationalActivityPageProps,
+    OperationalActivityWorkloadRow,
     SharedProps,
 } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -34,6 +35,66 @@ const alertToneClass: Record<OperationalActivityLiveAlert['tone'], string> = {
 
 const formatNumber = (value: number) => new Intl.NumberFormat('es-ES').format(value);
 
+function WorkloadList({
+    id,
+    title,
+    empty,
+    rows,
+}: {
+    id: string;
+    title: string;
+    empty: string;
+    rows: OperationalActivityWorkloadRow[];
+}) {
+    return (
+        <section aria-labelledby={id} className="min-w-0">
+            <h3 id={id} className="text-sm font-semibold text-gray-900 dark:text-white">
+                {title}
+            </h3>
+            {rows.length === 0 ? (
+                <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">{empty}</p>
+            ) : (
+                <ul className="mt-3 divide-y divide-gray-100 dark:divide-gray-800">
+                    {rows.map((row) => (
+                        <li
+                            key={row.key}
+                            className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                        >
+                            <div className="min-w-0">
+                                <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
+                                    {row.name || 'Sin asignar'}
+                                </p>
+                                <p className="mt-1 text-xs text-gray-500 tabular-nums dark:text-gray-400">
+                                    {formatNumber(row.appointment_count)} citas ·{' '}
+                                    {formatNumber(row.active_count)} activas ·{' '}
+                                    {formatNumber(row.booked_minutes)} min reservados
+                                </p>
+                                {row.attention_count > 0 && (
+                                    <p className="mt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                                        {formatNumber(row.attention_count)}{' '}
+                                        {row.attention_count === 1 ? 'requiere' : 'requieren'}{' '}
+                                        atención
+                                    </p>
+                                )}
+                            </div>
+                            {row.href && (
+                                <Link
+                                    href={row.href}
+                                    className="btn-tertiary shrink-0 px-2 py-1 text-xs"
+                                    preserveScroll
+                                    aria-label={`Ver actividad de ${row.name || 'sin asignar'}`}
+                                >
+                                    Ver actividad
+                                </Link>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
+
 export default function OperationalActivityIndex({ activity }: OperationalActivityPageProps) {
     const {
         available,
@@ -45,6 +106,7 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
         options,
         live,
         summary,
+        workload,
         timeline,
         items,
         unavailable,
@@ -370,6 +432,38 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
                                 </ul>
                             )}
                         </div>
+                    </Card>
+
+                    <Card
+                        title="Carga operativa del día"
+                        bodyClassName="p-5 sm:p-6"
+                        className="mb-6"
+                        actions={
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                                Citas visibles de la jornada
+                            </span>
+                        }
+                    >
+                        {workload.by_barber.length === 0 && workload.by_branch.length === 0 ? (
+                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                No hay carga operativa registrada para la selección actual.
+                            </p>
+                        ) : (
+                            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+                                <WorkloadList
+                                    id="workload-barbers"
+                                    title="Por barbero"
+                                    empty="Sin carga asignada a barberos para la selección actual."
+                                    rows={workload.by_barber}
+                                />
+                                <WorkloadList
+                                    id="workload-branches"
+                                    title="Por sucursal"
+                                    empty="Sin carga registrada por sucursal para la selección actual."
+                                    rows={workload.by_branch}
+                                />
+                            </div>
+                        )}
                     </Card>
 
                     <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{notice}</p>

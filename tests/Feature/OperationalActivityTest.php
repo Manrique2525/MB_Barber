@@ -485,6 +485,123 @@ final class OperationalActivityTest extends TestCase
         $this->assertSame($before, $after);
     }
 
+    public function test_carga_operativa_por_barbero_y_sucursal_refleja_metricas_reales(): void
+    {
+        [$tenant, $owner] = $this->context(self::ZONE);
+        $north = $this->branch($tenant, 'Norte');
+        $south = $this->branch($tenant, 'Sur');
+        $luis = $this->barber($tenant, 'Luis');
+        $ana = $this->barber($tenant, 'Ana');
+        $customer = $this->customer($tenant, 'Olga');
+        $service = $this->service($tenant, 'Corte');
+
+        $this->appointment($tenant, $north, $luis, $customer, Appointment::STATUS_IN_SERVICE, '2026-11-28 10:00', $service);
+        $this->appointment($tenant, $north, $luis, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 09:00', $service);
+        $this->appointment($tenant, $north, $luis, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 18:00', $service);
+        $this->appointment($tenant, $north, $luis, $customer, Appointment::STATUS_CANCELLED, '2026-11-28 17:00', $service, '2026-11-28 11:30');
+        $this->appointment($tenant, $south, $ana, $customer, Appointment::STATUS_COMPLETED, '2026-11-28 09:30', $service, '2026-11-28 10:00');
+        $this->appointment($tenant, $south, $ana, $customer, Appointment::STATUS_NO_SHOW, '2026-11-28 10:00', $service, '2026-11-28 10:20');
+        $this->appointment($tenant, $south, $ana, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 19:00', $service);
+        $this->appointment($tenant, $north, $luis, $customer, Appointment::STATUS_CONFIRMED, '2026-11-27 18:00', $service);
+
+        $activity = $this->activity($this->open($owner, $tenant));
+        $barbers = $this->workloadByName($activity['workload']['by_barber']);
+        $branches = $this->workloadByName($activity['workload']['by_branch']);
+
+        $this->assertSame(['Luis', 'Ana'], array_keys($barbers));
+        $this->assertSame(4, $barbers['Luis']['appointment_count']);
+        $this->assertSame(3, $barbers['Luis']['active_count']);
+        $this->assertSame(2, $barbers['Luis']['attention_count']);
+        $this->assertSame(90, $barbers['Luis']['booked_minutes']);
+        $this->assertSame(3, $barbers['Ana']['appointment_count']);
+        $this->assertSame(1, $barbers['Ana']['active_count']);
+        $this->assertSame(0, $barbers['Ana']['attention_count']);
+        $this->assertSame(60, $barbers['Ana']['booked_minutes']);
+
+        $this->assertSame(['Norte', 'Sur'], array_keys($branches));
+        $this->assertSame(4, $branches['Norte']['appointment_count']);
+        $this->assertSame(3, $branches['Norte']['active_count']);
+        $this->assertSame(2, $branches['Norte']['attention_count']);
+        $this->assertSame(90, $branches['Norte']['booked_minutes']);
+        $this->assertSame(3, $branches['Sur']['appointment_count']);
+        $this->assertSame(1, $branches['Sur']['active_count']);
+        $this->assertSame(0, $branches['Sur']['attention_count']);
+        $this->assertSame(60, $branches['Sur']['booked_minutes']);
+
+        $this->assertStringContainsString('barber='.$luis->public_id, $barbers['Luis']['href']);
+        $this->assertStringContainsString('branch='.$north->public_id, $branches['Norte']['href']);
+        $this->assertSame(
+            $activity['summary'][0]['count'],
+            array_sum(array_column($barbers, 'appointment_count')),
+        );
+    }
+
+    public function test_carga_operativa_respeta_filtros_y_aislamiento_del_tenant(): void
+    {
+        [$tenant, $owner] = $this->context(self::ZONE);
+        [$otherTenant] = $this->context(self::ZONE);
+        $north = $this->branch($tenant, 'Norte');
+        $south = $this->branch($tenant, 'Sur');
+        $luis = $this->barber($tenant, 'Luis');
+        $ana = $this->barber($tenant, 'Ana');
+        $customer = $this->customer($tenant, 'Paula');
+        $service = $this->service($tenant, 'Corte');
+        $this->appointment($tenant, $north, $luis, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 18:00', $service);
+        $this->appointment($tenant, $south, $ana, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 19:00', $service);
+        $this->appointment(
+            $otherTenant,
+            $this->branch($otherTenant, 'Externa'),
+            $this->barber($otherTenant, 'Foráneo'),
+            $this->customer($otherTenant, 'Ajena'),
+            Appointment::STATUS_CONFIRMED,
+            '2026-11-28 18:00',
+            $this->service($otherTenant, 'Corte'),
+        );
+
+        $all = $this->activity($this->open($owner, $tenant));
+        $this->assertSame(['Ana', 'Luis'], array_keys($this->workloadByName($all['workload']['by_barber'])));
+        $this->assertSame(['Norte', 'Sur'], array_keys($this->workloadByName($all['workload']['by_branch'])));
+
+        $byBranch = $this->activity($this->open($owner, $tenant, ['branch' => $north->public_id]));
+        $this->assertSame(['Norte'], array_keys($this->workloadByName($byBranch['workload']['by_branch'])));
+        $this->assertSame(['Luis'], array_keys($this->workloadByName($byBranch['workload']['by_barber'])));
+
+        $byBarber = $this->activity($this->open($owner, $tenant, ['barber' => $ana->public_id]));
+        $this->assertSame(['Ana'], array_keys($this->workloadByName($byBarber['workload']['by_barber'])));
+        $this->assertSame(['Sur'], array_keys($this->workloadByName($byBarber['workload']['by_branch'])));
+    }
+
+    public function test_carga_operativa_solo_enlaza_filtros_autorizados(): void
+    {
+        [$tenant, $owner] = $this->context(self::ZONE);
+        $staff = $this->createMember($tenant, 'staff');
+        $branch = $this->branch($tenant);
+        $barber = $this->barber($tenant);
+        $customer = $this->customer($tenant, 'Rita');
+        $service = $this->service($tenant, 'Corte');
+        $this->appointment($tenant, $branch, $barber, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 18:00', $service);
+
+        $ownerActivity = $this->activity($this->open($owner, $tenant));
+        $this->assertNotNull($ownerActivity['workload']['by_barber'][0]['href']);
+        $this->assertNotNull($ownerActivity['workload']['by_branch'][0]['href']);
+
+        $staffActivity = $this->activity($this->open($staff, $tenant));
+        $this->assertNull($staffActivity['workload']['by_barber'][0]['href']);
+        $this->assertNotNull($staffActivity['workload']['by_branch'][0]['href']);
+        $this->assertSame([], $staffActivity['options']['barbers']);
+        $this->assertNotSame([], $staffActivity['options']['branches']);
+
+        $barberUser = $this->createMember($tenant, 'barber');
+        $ownBarber = $this->barber($tenant, 'Propio', $barberUser);
+        $this->appointment($tenant, $branch, $ownBarber, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 19:00', $service);
+
+        $barberActivity = $this->activity($this->open($barberUser, $tenant));
+        $this->assertSame('own_barber', $barberActivity['scope']);
+        $this->assertSame(['Propio'], array_keys($this->workloadByName($barberActivity['workload']['by_barber'])));
+        $this->assertNull($barberActivity['workload']['by_barber'][0]['href']);
+        $this->assertNull($barberActivity['workload']['by_branch'][0]['href']);
+    }
+
     /** @param array{tenant: Tenant, user: User} $context */
     private function context(string $timezone): array
     {
@@ -588,6 +705,18 @@ final class OperationalActivityTest extends TestCase
     private function activity(TestResponse $response): array
     {
         return $response->inertiaProps('activity');
+    }
+
+    /** @param array<int, array<string, mixed>> $rows */
+    private function workloadByName(array $rows): array
+    {
+        $indexed = [];
+
+        foreach ($rows as $row) {
+            $indexed[(string) $row['name']] = $row;
+        }
+
+        return $indexed;
     }
 
     /** @param array<int, array{key: string, count: int}> $summary */

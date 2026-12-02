@@ -155,6 +155,39 @@ const props = (overrides: Partial<OperationalActivityProps> = {}): OperationalAc
             { key: 'all', label: 'Actividades del día', count: 2, tone: 'primary' },
             { key: 'attention', label: 'Requiere atención', count: 1, tone: 'warning' },
         ],
+        workload: {
+            by_barber: [
+                {
+                    key: 'barber-01JBARBER',
+                    name: 'Luis',
+                    appointment_count: 4,
+                    active_count: 3,
+                    attention_count: 2,
+                    booked_minutes: 90,
+                    href: '/app/mb/actividad?date=2026-11-28&barber=01JBARBER',
+                },
+                {
+                    key: 'barber-02JBARBER',
+                    name: 'Ana',
+                    appointment_count: 2,
+                    active_count: 1,
+                    attention_count: 0,
+                    booked_minutes: 45,
+                    href: null,
+                },
+            ],
+            by_branch: [
+                {
+                    key: 'branch-01JBRANCH',
+                    name: 'Central',
+                    appointment_count: 6,
+                    active_count: 4,
+                    attention_count: 2,
+                    booked_minutes: 135,
+                    href: '/app/mb/actividad?date=2026-11-28&branch=01JBRANCH',
+                },
+            ],
+        },
         items: {
             current_page: 1,
             data: [item()],
@@ -229,6 +262,26 @@ describe('Centro de actividad operativa', () => {
         );
     });
 
+    it('muestra la carga operativa y solo enlaza filtros autorizados', () => {
+        renderActivity();
+
+        expect(screen.getByText('Carga operativa del día')).toBeTruthy();
+        expect(screen.getByText('Por barbero')).toBeTruthy();
+        expect(screen.getByText('Por sucursal')).toBeTruthy();
+        expect(screen.getByText('Luis')).toBeTruthy();
+        expect(screen.getByText('Central')).toBeTruthy();
+        expect(screen.getAllByText('2 requieren atención')).toHaveLength(2);
+        expect(screen.getByRole('link', { name: 'Ver actividad de Luis' })).toHaveAttribute(
+            'href',
+            '/app/mb/actividad?date=2026-11-28&barber=01JBARBER',
+        );
+        expect(screen.getByRole('link', { name: 'Ver actividad de Central' })).toHaveAttribute(
+            'href',
+            '/app/mb/actividad?date=2026-11-28&branch=01JBRANCH',
+        );
+        expect(screen.queryByRole('link', { name: 'Ver actividad de Ana' })).toBeNull();
+    });
+
     it('no convierte acciones no implementadas en botones', () => {
         renderActivity();
 
@@ -242,6 +295,7 @@ describe('Centro de actividad operativa', () => {
         renderActivity(
             props({
                 summary: props().summary.map((entry) => ({ ...entry, count: 0 })),
+                workload: { by_barber: [], by_branch: [] },
                 items: {
                     current_page: 1,
                     data: [],
@@ -255,6 +309,9 @@ describe('Centro de actividad operativa', () => {
         );
 
         expect(screen.getByText('No hay actividades para estos filtros')).toBeTruthy();
+        expect(
+            screen.getByText('No hay carga operativa registrada para la selección actual.'),
+        ).toBeTruthy();
         expect(screen.queryByText('Ana Prueba')).toBeNull();
     });
 

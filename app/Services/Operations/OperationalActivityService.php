@@ -57,6 +57,7 @@ final class OperationalActivityService
             'options' => $this->options($tenant, $context),
             'live' => $this->live($base, $bounds, $now),
             'summary' => $summary,
+            'workload' => $this->workload($base, $bounds, $now, $tenant, $context, (string) $filters['date']),
             'timeline' => $this->timeline($base, $bounds, $now, (string) $filters['section'], $tenant),
             'items' => $this->items($base, $bounds, $now, $filters, $context, $tenant),
             'unavailable' => $this->unavailable(),
@@ -499,6 +500,135 @@ final class OperationalActivityService
             'overdue' => $overdue,
             'alerts' => $alerts,
         ];
+    }
+
+    /**
+     * @param  array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}>  $bounds
+     * @return array{by_barber: list<array<string, mixed>>, by_branch: list<array<string, mixed>>}
+     */
+    private function workload(
+        Builder $base,
+        array $bounds,
+        CarbonImmutable $now,
+        Tenant $tenant,
+        TenantContext $context,
+        string $date,
+    ): array {
+        return [
+            'by_barber' => $this->workloadRows(clone $base, $bounds, $now, 'barber', $tenant, $context, $date),
+            'by_branch' => $this->workloadRows(clone $base, $bounds, $now, 'branch', $tenant, $context, $date),
+        ];
+    }
+
+    /**
+     * @param  array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}>  $bounds
+     * @return list<array<string, mixed>>
+     */
+    private function workloadRows(
+        Builder $query,
+        array $bounds,
+        CarbonImmutable $now,
+        string $dimension,
+        Tenant $tenant,
+        TenantContext $context,
+        string $date,
+    ): array {
+        $this->scope->applySection($query, 'all', $bounds, $now);
+
+        $activePlaceholders = implode(', ', array_fill(0, count(AppointmentDayScope::ACTIVE_STATUSES), '?'));
+        $aggregate = 'COUNT(*) as appointment_count, '.
+            'COALESCE(SUM(CASE WHEN appointments.status IN ('.$activePlaceholders.') THEN 1 ELSE 0 END), 0) as active_count, '.
+            'COALESCE(SUM(CASE WHEN appointments.status IN (?, ?) OR (appointments.status IN (?, ?) AND appointments.start_at_utc < ?) THEN 1 ELSE 0 END), 0) as attention_count, '.
+            'COALESCE(SUM(CASE WHEN appointments.status NOT IN (?, ?) THEN appointments.total_duration_minutes ELSE 0 END), 0) as booked_minutes';
+        $bindings = [
+            ...AppointmentDayScope::ACTIVE_STATUSES,
+            Appointment::STATUS_IN_SERVICE,
+            Appointment::STATUS_CHECKED_IN,
+            Appointment::STATUS_PENDING,
+            Appointment::STATUS_CONFIRMED,
+            $now,
+            Appointment::STATUS_CANCELLED,
+            Appointment::STATUS_NO_SHOW,
+        ];
+
+        if ($dimension === 'barber') {
+            $query
+                ->leftJoin('barbers as workload_barbers', function ($join): void {
+                    $join->on('workload_barbers.id', '=', 'appointments.barber_id')
+                        ->on('workload_barbers.tenant_id', '=', 'appointments.tenant_id');
+                })
+                ->select([
+                    'workload_barbers.public_id as workload_public_id',
+                    'workload_barbers.first_name as workload_first_name',
+                    'workload_barbers.last_name as workload_last_name',
+                ])
+                ->groupBy(
+                    'appointments.barber_id',
+                    'workload_barbers.public_id',
+                    'workload_barbers.first_name',
+                    'workload_barbers.last_name',
+                )
+                ->orderByDesc('attention_count')
+                ->orderByDesc('active_count')
+                ->orderBy('workload_barbers.first_name')
+                ->orderBy('workload_barbers.last_name');
+        } else {
+            $query
+                ->leftJoin('branches as workload_branches', function ($join): void {
+                    $join->on('workload_branches.id', '=', 'appointments.branch_id')
+                        ->on('workload_branches.tenant_id', '=', 'appointments.tenant_id');
+                })
+                ->select([
+                    'workload_branches.public_id as workload_public_id',
+                    'workload_branches.name as workload_name',
+                ])
+                ->groupBy(
+                    'appointments.branch_id',
+                    'workload_branches.public_id',
+                    'workload_branches.name',
+                )
+                ->orderByDesc('attention_count')
+                ->orderByDesc('active_count')
+                ->orderBy('workload_branches.name');
+        }
+
+        return $query
+            ->selectRaw($aggregate, $bindings)
+            ->get()
+            ->map(function (Appointment $row) use ($dimension, $tenant, $context, $date): array {
+                $publicId = (string) $row->workload_public_id;
+                $name = $dimension === 'barber'
+                    ? trim((string) $row->workload_first_name.' '.(string) $row->workload_last_name)
+                    : (string) $row->workload_name;
+                $href = null;
+
+                if ($dimension === 'barber' && $context->hasPermission('barbers.view')) {
+                    $href = route('app.activity.index', [
+                        'tenantSlug' => $tenant->slug,
+                        'date' => $date,
+                        'barber' => $publicId,
+                    ], false);
+                }
+
+                if ($dimension === 'branch' && $context->hasPermission('branches.view')) {
+                    $href = route('app.activity.index', [
+                        'tenantSlug' => $tenant->slug,
+                        'date' => $date,
+                        'branch' => $publicId,
+                    ], false);
+                }
+
+                return [
+                    'key' => $dimension.'-'.$publicId,
+                    'name' => $name,
+                    'appointment_count' => (int) $row->appointment_count,
+                    'active_count' => (int) $row->active_count,
+                    'attention_count' => (int) $row->attention_count,
+                    'booked_minutes' => (int) $row->booked_minutes,
+                    'href' => $href,
+                ];
+            })
+            ->all();
     }
 
     /**

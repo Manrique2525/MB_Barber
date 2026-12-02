@@ -1777,6 +1777,21 @@ export interface OperationalActivityLive {
     alerts: OperationalActivityLiveAlert[];
 }
 
+export interface OperationalActivityWorkloadRow {
+    key: string;
+    name: string;
+    appointment_count: number;
+    active_count: number;
+    attention_count: number;
+    booked_minutes: number;
+    href: string | null;
+}
+
+export interface OperationalActivityWorkload {
+    by_barber: OperationalActivityWorkloadRow[];
+    by_branch: OperationalActivityWorkloadRow[];
+}
+
 export interface OperationalActivityTimelineEntry {
     key: string;
     label: string;
@@ -1805,6 +1820,7 @@ export interface OperationalActivityProps {
     options: OperationalActivityOptions;
     live: OperationalActivityLive;
     summary: OperationalActivitySummary[];
+    workload: OperationalActivityWorkload;
     timeline: OperationalActivityTimelineEntry[];
     items: Paginated<OperationalActivityItem>;
     unavailable: OperationalActivityUnavailable[];
