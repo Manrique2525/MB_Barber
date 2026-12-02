@@ -26,11 +26,12 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Tests\Concerns\CreatesTenants;
 use Tests\TestCase;
 
 final class LoyaltyLedgerEngineTest extends TestCase
 {
-    use DatabaseTransactions;
+    use CreatesTenants, DatabaseTransactions;
 
     private Tenant $tenant;
 
@@ -40,8 +41,12 @@ final class LoyaltyLedgerEngineTest extends TestCase
     {
         parent::setUp();
 
-        $this->tenant = Tenant::query()->orderBy('id')->firstOrFail();
-        $this->otherTenant = Tenant::query()->orderBy('id')->skip(1)->firstOrFail();
+        $this->tenant = $this->createTenant('Ledger Tenant A', 'ledger-a-'.Str::lower(Str::random(8)));
+        $this->otherTenant = $this->createTenant('Ledger Tenant B', 'ledger-b-'.Str::lower(Str::random(8)));
+
+        Customer::factory()->create(['tenant_id' => $this->tenant->id]);
+        Customer::factory()->create(['tenant_id' => $this->otherTenant->id]);
+
         $this->useTenant($this->tenant);
     }
 

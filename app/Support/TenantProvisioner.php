@@ -30,21 +30,41 @@ class TenantProvisioner
 
         Currency::assertValid($currencyCode, $currencyScale);
 
-        return DB::transaction(function () use ($name, $slug, $currencyCode, $currencyScale): Tenant {
-            $this->ensurePermissions();
+        $context = app(TenantContext::class);
+        $previousTenant = $context->tenant();
+        $previousMembership = $context->membership();
+        $previousUser = $context->user();
+        $previousPermissions = $context->permissions();
 
-            $tenant = Tenant::query()->create([
-                'name' => $name,
-                'slug' => $slug,
-                'currency_code' => $currencyCode,
-                'currency_scale' => $currencyScale,
-            ]);
+        if ($previousTenant !== null) {
+            $context->clear();
+        }
 
-            $this->provisionRoles($tenant);
-            $this->slugs->registerCurrent($tenant, $slug);
+        try {
+            return DB::transaction(function () use ($name, $slug, $currencyCode, $currencyScale): Tenant {
+                $this->ensurePermissions();
 
-            return $tenant->refresh();
-        });
+                $tenant = Tenant::query()->create([
+                    'name' => $name,
+                    'slug' => $slug,
+                    'currency_code' => $currencyCode,
+                    'currency_scale' => $currencyScale,
+                ]);
+
+                $this->provisionRoles($tenant);
+                $this->slugs->registerCurrent($tenant, $slug);
+
+                return $tenant->refresh();
+            });
+        } finally {
+            if ($previousTenant !== null) {
+                $context->clear();
+                $context->setTenant($previousTenant);
+                $context->setMembership($previousMembership);
+                $context->setUser($previousUser);
+                $context->setPermissions($previousPermissions);
+            }
+        }
     }
 
     private function provisionRoles(Tenant $tenant): void

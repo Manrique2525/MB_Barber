@@ -369,8 +369,11 @@ final class P1OperationsIntegrationTest extends TestCase
 
         $cardToken = null;
         $this->get($this->tenantPath($tenant, 'customers/'.$customer->public_id.'/duplicates'))
-            ->assertRedirect($this->tenantPath($tenant, 'customers'))
-            ->assertSessionHas('error', 'La fusión no está disponible hasta aplicar la migración correspondiente.');
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('App/Customers/Duplicates')
+                ->where('source.public_id', $customer->public_id)
+            );
 
         $this->post($this->tenantPath($tenant, 'customers/'.$customer->public_id.'/loyalty-card'))
             ->assertOk()

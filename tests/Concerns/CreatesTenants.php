@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use App\Models\TenantMembership;
 use App\Models\User;
 use App\Support\PermissionCatalog;
+use App\Support\TenantContext;
 use App\Support\TenantProvisioner;
 use App\Support\TenantSession;
 use Illuminate\Support\Str;
@@ -39,14 +40,31 @@ trait CreatesTenants
             ->where('slug', $role)
             ->firstOrFail();
 
-        return TenantMembership::query()
-            ->withoutGlobalScope('tenant')
-            ->create([
-                'tenant_id' => $tenant->id,
-                'user_id' => $user->id,
-                'role_id' => $roleModel->id,
-                'is_active' => true,
-            ]);
+        $context = app(TenantContext::class);
+        $previousTenant = $context->tenant();
+        $previousMembership = $context->membership();
+        $previousUser = $context->user();
+        $previousPermissions = $context->permissions();
+        $context->clear();
+
+        try {
+            return TenantMembership::query()
+                ->withoutGlobalScope('tenant')
+                ->create([
+                    'tenant_id' => $tenant->id,
+                    'user_id' => $user->id,
+                    'role_id' => $roleModel->id,
+                    'is_active' => true,
+                ]);
+        } finally {
+            if ($previousTenant !== null) {
+                $context->clear();
+                $context->setTenant($previousTenant);
+                $context->setMembership($previousMembership);
+                $context->setUser($previousUser);
+                $context->setPermissions($previousPermissions);
+            }
+        }
     }
 
     protected function grantLoyaltyCardManageForTest(Tenant $tenant, string $roleSlug = 'owner'): void

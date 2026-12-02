@@ -4,6 +4,7 @@ namespace Tests\Feature\Barbers;
 
 use App\Models\Barber;
 use App\Models\Service;
+use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -37,7 +38,9 @@ class BarberServiceAssignmentTest extends TestCase
                 ->where('barber.public_id', $barber->public_id)
                 ->where('assigned_service_ids', [])
                 ->has('services', 2)
-                ->where('services.0.price_display', 'MXN 350.50')
+                ->where('services.0.name', 'Barba premium')
+                ->where('services.0.price_display', 'MXN 125.50')
+                ->where('services.1.price_display', 'MXN 350.50')
             );
 
         $this->actingAsTenant($owner, $tenant)

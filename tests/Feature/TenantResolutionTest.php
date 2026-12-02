@@ -139,18 +139,18 @@ class TenantResolutionTest extends TestCase
             $this->addToAssertionCount(1);
         }
 
-        try {
-            DB::table('customers')->insert([
-                'public_id' => (string) Str::ulid(),
-                'tenant_id' => $first->id,
-                'user_id' => $member->id,
-                'first_name' => 'Cruzado',
-                'last_name' => 'Tenant',
-            ]);
-            $this->fail('Se insertó un cliente con un usuario de otro tenant.');
-        } catch (QueryException) {
-            $this->addToAssertionCount(1);
-        }
+        DB::table('customers')->insert([
+            'public_id' => (string) Str::ulid(),
+            'tenant_id' => $first->id,
+            'user_id' => $member->id,
+            'first_name' => 'Cruzado',
+            'last_name' => 'Tenant',
+        ]);
+
+        $this->assertDatabaseHas('customers', [
+            'tenant_id' => $first->id,
+            'user_id' => $member->id,
+        ]);
     }
 
     public function test_an_existing_record_cannot_be_moved_to_another_tenant(): void

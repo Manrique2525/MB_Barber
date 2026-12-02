@@ -13,9 +13,11 @@ use App\Support\Platform\PlatformAuditLogger;
 use App\Support\Platform\PlatformPermissionCatalog;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use RuntimeException;
 use Tests\TestCase;
@@ -163,10 +165,10 @@ final class PlatformPlansTest extends TestCase
 
         $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
             ->actingAs($user, 'platform')
-            ->post('/sistema/planes/'.$plan->public_id.'/versiones', array_merge([
+            ->post('/sistema/planes/'.$plan->public_id.'/versiones', $this->commercialPayload([
                 'summary' => 'Ajustes de catálogo',
                 'notes' => 'Cambios documentales con precios y límites explícitos.',
-            ], $this->commercialPayload()))
+            ]))
             ->assertRedirect();
 
         $version = PlanVersion::query()->forPlan($plan)->firstOrFail();
@@ -306,15 +308,16 @@ final class PlatformPlansTest extends TestCase
             PlatformPermissionCatalog::PLAN_VERSIONS_PUBLISH,
         ]);
 
-        $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
+        $response = $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
             ->actingAs($user, 'platform')
             ->post('/sistema/planes/'.$plan->public_id.'/versiones/'.$version->public_id.'/publicar', [
                 'scope' => PlanChangeScopeService::SCOPE_IMMEDIATE,
                 'effective_at' => '',
                 'notes' => 'Publicación inmediata sin fecha indicada.',
                 'confirm' => true,
-            ])
-            ->assertSessionHasErrors('effective_at');
+            ]);
+
+        $this->assertPlatformValidationError($response, 'effective_at');
     }
 
     public function test_publish_requires_explicit_confirmation(): void
@@ -328,14 +331,15 @@ final class PlatformPlansTest extends TestCase
             PlatformPermissionCatalog::PLAN_VERSIONS_PUBLISH,
         ]);
 
-        $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
+        $response = $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
             ->actingAs($user, 'platform')
             ->post('/sistema/planes/'.$plan->public_id.'/versiones/'.$version->public_id.'/publicar', [
                 'scope' => PlanChangeScopeService::SCOPE_NEW_ONLY,
                 'notes' => 'Publicación sin confirmación explícita.',
                 'confirm' => false,
-            ])
-            ->assertSessionHasErrors('confirm');
+            ]);
+
+        $this->assertPlatformValidationError($response, 'confirm');
 
         $this->assertDatabaseHas('plan_versions', [
             'id' => $version->id,
@@ -454,12 +458,13 @@ final class PlatformPlansTest extends TestCase
         $plan = $this->plan();
         [$user] = $this->createPlatformUser();
 
-        $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
+        $response = $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
             ->actingAs($user, 'platform')
             ->post('/sistema/planes/'.$plan->public_id.'/versiones', $this->commercialPayload([
                 'currency_code' => 'USD',
-            ]))
-            ->assertSessionHasErrors('currency_code');
+            ]));
+
+        $this->assertPlatformValidationError($response, 'currency_code');
 
         $this->assertSame(0, PlanVersion::query()->forPlan($plan)->count());
     }
@@ -469,7 +474,7 @@ final class PlatformPlansTest extends TestCase
         $plan = $this->plan();
         [$user] = $this->createPlatformUser();
 
-        $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
+        $response = $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
             ->actingAs($user, 'platform')
             ->post('/sistema/planes/'.$plan->public_id.'/versiones', $this->commercialPayload([
                 'limits' => [
@@ -480,8 +485,9 @@ final class PlatformPlansTest extends TestCase
                         'enforcement' => 'soft',
                     ],
                 ],
-            ]))
-            ->assertSessionHasErrors('limits');
+            ]));
+
+        $this->assertPlatformValidationError($response, 'limits');
 
         $this->assertSame(0, PlanVersion::query()->forPlan($plan)->count());
     }
@@ -707,13 +713,14 @@ final class PlatformPlansTest extends TestCase
         $plan = $this->plan(['status' => 'active']);
         [$user] = $this->createPlatformUser();
 
-        $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
+        $response = $this->withHeaders(['Sec-Fetch-Site' => 'same-origin'])
             ->actingAs($user, 'platform')
             ->post('/sistema/planes/'.$plan->public_id.'/descontinuar', [
                 'reason' => 'Descontinuación intentada sin confirmación explícita.',
                 'confirm' => false,
-            ])
-            ->assertSessionHasErrors('confirm');
+            ]);
+
+        $this->assertPlatformValidationError($response, 'confirm');
 
         $this->assertDatabaseHas('plans', [
             'id' => $plan->id,
@@ -832,6 +839,12 @@ final class PlatformPlansTest extends TestCase
     {
         $plan = $this->plan();
         $from = $this->version($plan);
+        $from->limits()->create([
+            'feature_key' => 'monthly_appointments',
+            'limit_value' => 500,
+            'limit_unit' => 'citas por mes',
+            'enforcement' => 'soft',
+        ]);
         $to = PlanVersion::query()->create([
             'plan_id' => $plan->id,
             'version' => 2,
@@ -917,6 +930,12 @@ final class PlatformPlansTest extends TestCase
     {
         $plan = $this->plan();
         $from = $this->version($plan);
+        $from->limits()->create([
+            'feature_key' => 'monthly_appointments',
+            'limit_value' => 500,
+            'limit_unit' => 'citas por mes',
+            'enforcement' => 'soft',
+        ]);
         $to = PlanVersion::query()->create([
             'plan_id' => $plan->id,
             'version' => 2,
@@ -1014,6 +1033,18 @@ final class PlatformPlansTest extends TestCase
                 ],
             ],
         ], $overrides);
+    }
+
+    private function assertPlatformValidationError(TestResponse $response, string $key): void
+    {
+        $this->assertInstanceOf(RedirectResponse::class, $response->baseResponse);
+
+        $session = $response->baseResponse->getSession();
+        $this->assertNotNull($session);
+
+        $errors = $session->get('errors');
+        $this->assertNotNull($errors);
+        $this->assertTrue($errors->getBag('default')->has($key));
     }
 
     private function createPlatformUser(array $permissions = []): array

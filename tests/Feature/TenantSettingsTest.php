@@ -8,7 +8,7 @@ use App\Services\Agenda\TenantTimezoneResolver;
 use App\Support\TenantSlugService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Inertia\Testing\AssertableInertia\Assert;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\CreatesTenants;
 use Tests\TestCase;
 

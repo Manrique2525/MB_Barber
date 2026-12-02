@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 
-class BarberService extends Model
+class BarberService extends Pivot
 {
+    protected $table = 'barber_services';
+
     protected $fillable = [
         'tenant_id',
         'barber_id',
