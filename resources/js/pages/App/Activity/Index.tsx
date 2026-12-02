@@ -7,12 +7,13 @@ import AppLayout from '@/layouts/AppLayout';
 import type {
     OperationalActivityFilters,
     OperationalActivityItem,
+    OperationalActivityLiveAlert,
     OperationalActivityPageProps,
     SharedProps,
 } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const sectionOrder = ['attention', 'upcoming', 'completed', 'cancelled', 'no_show'];
 
@@ -20,6 +21,15 @@ const priorityClass: Record<OperationalActivityItem['priority'], string> = {
     high: 'status-badge status-danger',
     medium: 'status-badge status-info',
     low: 'status-badge status-neutral',
+};
+
+const alertToneClass: Record<OperationalActivityLiveAlert['tone'], string> = {
+    danger: 'border-red-200 bg-red-50 text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200',
+    warning:
+        'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200',
+    info: 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200',
+    success:
+        'border-green-200 bg-green-50 text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-200',
 };
 
 const formatNumber = (value: number) => new Intl.NumberFormat('es-ES').format(value);
@@ -33,7 +43,9 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
         scope,
         filters,
         options,
+        live,
         summary,
+        timeline,
         items,
         unavailable,
         notice,
@@ -43,6 +55,7 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
     const base = `/app/${tenant?.slug ?? ''}/actividad`;
     const [current, setCurrent] = useState<OperationalActivityFilters>(filters);
     const [loading, setLoading] = useState(false);
+    const [autoRefresh, setAutoRefresh] = useState(true);
 
     useEffect(() => {
         setCurrent(filters);
@@ -73,18 +86,54 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
         return params.toString();
     };
 
+    const appliedQuery = (() => {
+        const params = new URLSearchParams({
+            date: filters.date,
+            branch: filters.branch,
+            barber: filters.barber,
+            section: filters.section,
+            per_page: String(filters.per_page),
+            page: String(filters.page),
+        });
+
+        if (filters.appointment !== '') {
+            params.set('appointment', filters.appointment);
+        }
+
+        return params.toString();
+    })();
+
+    const requestOptions = {
+        preserveState: true,
+        preserveScroll: true,
+        onStart: () => setLoading(true),
+        onFinish: () => setLoading(false),
+    } as const;
+
     const reload = (page = current.page) => {
-        router.get(
-            `${base}?${queryFor(page)}`,
-            {},
-            {
-                preserveState: true,
-                preserveScroll: true,
-                onStart: () => setLoading(true),
-                onFinish: () => setLoading(false),
-            },
-        );
+        router.get(`${base}?${queryFor(page)}`, {}, { ...requestOptions, only: ['activity'] });
     };
+
+    const refresh = useCallback(() => {
+        router.get(`${base}?${appliedQuery}`, {}, { ...requestOptions, only: ['activity'] });
+    }, [appliedQuery, base]);
+
+    useEffect(() => {
+        if (!autoRefresh || loading) {
+            return undefined;
+        }
+
+        const interval = window.setInterval(
+            () => {
+                if (document.visibilityState === 'visible') {
+                    refresh();
+                }
+            },
+            Math.max(10, live.refresh_interval_seconds) * 1000,
+        );
+
+        return () => window.clearInterval(interval);
+    }, [autoRefresh, live.refresh_interval_seconds, loading, refresh]);
 
     const apply = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -246,6 +295,83 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
                 </Card>
             ) : (
                 <>
+                    <Card
+                        title="Pulso de la jornada"
+                        bodyClassName="p-5 sm:p-6"
+                        className="mb-6"
+                        actions={
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs" role="status" aria-live="polite">
+                                    {loading
+                                        ? 'Actualizando…'
+                                        : autoRefresh
+                                          ? `Actualización automática cada ${live.refresh_interval_seconds}s`
+                                          : 'Actualización manual'}
+                                </span>
+                                <button
+                                    type="button"
+                                    className="btn-tertiary px-3 py-1.5 text-xs"
+                                    onClick={refresh}
+                                    disabled={loading}
+                                >
+                                    Actualizar ahora
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn-tertiary px-3 py-1.5 text-xs"
+                                    onClick={() => setAutoRefresh((value) => !value)}
+                                    aria-pressed={autoRefresh}
+                                >
+                                    {autoRefresh ? 'Pausar automático' : 'Activar automático'}
+                                </button>
+                            </div>
+                        }
+                    >
+                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                            {[
+                                ['En servicio', live.in_service],
+                                ['Con check-in', live.checked_in],
+                                ['Inician pronto', live.starting_soon],
+                                ['Atrasadas', live.overdue],
+                            ].map(([label, value]) => (
+                                <div
+                                    key={label}
+                                    className="rounded-lg border border-gray-100 px-4 py-3 dark:border-gray-800"
+                                >
+                                    <p className="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
+                                        {label}
+                                    </p>
+                                    <p className="mt-2 text-2xl font-semibold text-gray-900 tabular-nums dark:text-white">
+                                        {formatNumber(Number(value))}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="mt-4">
+                            {live.alerts.length === 0 ? (
+                                <p className="text-sm text-gray-500 dark:text-gray-400">
+                                    Sin alertas operativas en este momento. La vista se actualiza
+                                    sin recargar toda la página.
+                                </p>
+                            ) : (
+                                <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                                    {live.alerts.map((alert) => (
+                                        <li
+                                            key={alert.key}
+                                            className={`rounded-lg border px-4 py-3 ${alertToneClass[alert.tone]}`}
+                                        >
+                                            <p className="text-sm font-semibold">{alert.label}</p>
+                                            <p className="mt-1 text-xs opacity-80">
+                                                {alert.description}
+                                            </p>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    </Card>
+
                     <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{notice}</p>
 
                     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
@@ -259,6 +385,53 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
                             />
                         ))}
                     </div>
+
+                    <Card
+                        title="Últimos cambios de estado"
+                        bodyClassName="p-5 sm:p-6"
+                        className="mb-6"
+                    >
+                        {timeline.length === 0 ? (
+                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                                No hay transiciones de estado registradas para la selección actual.
+                            </p>
+                        ) : (
+                            <ol className="divide-y divide-gray-100 dark:divide-gray-800">
+                                {timeline.map((entry) => (
+                                    <li
+                                        key={entry.key}
+                                        className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                                    >
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                                {entry.label}
+                                            </p>
+                                            <p className="mt-1 text-xs text-gray-500 tabular-nums dark:text-gray-400">
+                                                {entry.date} {entry.time} · {entry.timezone}
+                                            </p>
+                                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                                {[entry.branch?.name, entry.barber, entry.customer]
+                                                    .filter(Boolean)
+                                                    .join(' · ') || 'Sin contexto adicional'}
+                                            </p>
+                                            {entry.reason && (
+                                                <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                                    Motivo: {entry.reason}
+                                                </p>
+                                            )}
+                                        </div>
+                                        <Link
+                                            href={entry.appointment.href}
+                                            className="btn-tertiary shrink-0 justify-start px-2 py-1 text-xs"
+                                            preserveScroll
+                                        >
+                                            Ver cita
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ol>
+                        )}
+                    </Card>
 
                     {unavailable.length > 0 && (
                         <Card

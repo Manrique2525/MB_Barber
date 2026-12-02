@@ -114,6 +114,43 @@ const props = (overrides: Partial<OperationalActivityProps> = {}): OperationalAc
             ],
             per_page: [15, 25, 50],
         },
+        live: {
+            refresh_interval_seconds: 30,
+            in_service: 1,
+            checked_in: 1,
+            starting_soon: 2,
+            overdue: 0,
+            alerts: [
+                {
+                    key: 'in_service',
+                    tone: 'info',
+                    label: 'Servicios en curso',
+                    description: 'Hay 1 cita en servicio en este momento.',
+                },
+            ],
+        },
+        timeline: [
+            {
+                key: 'history-1',
+                label: 'Cambió de Pendiente a Confirmada',
+                from_status: 'pending',
+                from_status_label: 'Pendiente',
+                to_status: 'confirmed',
+                to_status_label: 'Confirmada',
+                date: '2026-11-28',
+                time: '10:45',
+                timezone: 'America/Santo_Domingo',
+                reason: null,
+                actor_type: 'user',
+                appointment: {
+                    public_id: '01JACTIVITY00000000000000001',
+                    href: '/app/mb/actividad?appointment=01JACTIVITY00000000000000001',
+                },
+                branch: { public_id: '01JBRANCH', name: 'Central' },
+                barber: 'Luis Pérez',
+                customer: 'Ana Prueba',
+            },
+        ],
         summary: [
             { key: 'all', label: 'Actividades del día', count: 2, tone: 'primary' },
             { key: 'attention', label: 'Requiere atención', count: 1, tone: 'warning' },
@@ -170,6 +207,25 @@ describe('Centro de actividad operativa', () => {
         expect(screen.getByRole('link', { name: 'Ver cliente' })).toHaveAttribute(
             'href',
             '/app/mb/customers/01JCUSTOMER',
+        );
+    });
+
+    it('muestra el pulso en vivo y los cambios de estado reales', () => {
+        renderActivity();
+
+        expect(screen.getByText('Pulso de la jornada')).toBeTruthy();
+        expect(screen.getByText('Servicios en curso')).toBeTruthy();
+        expect(screen.getByText('Hay 1 cita en servicio en este momento.')).toBeTruthy();
+        expect(screen.getByText('Últimos cambios de estado')).toBeTruthy();
+        expect(screen.getByText('Cambió de Pendiente a Confirmada')).toBeTruthy();
+        expect(screen.getByText('2026-11-28 10:45 · America/Santo_Domingo')).toBeTruthy();
+        expect(screen.getByRole('link', { name: 'Ver cita' })).toHaveAttribute(
+            'href',
+            '/app/mb/actividad?appointment=01JACTIVITY00000000000000001',
+        );
+        expect(screen.getByRole('button', { name: 'Pausar automático' })).toHaveAttribute(
+            'aria-pressed',
+            'true',
         );
     });
 

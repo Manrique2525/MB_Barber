@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Appointment;
 use App\Models\AppointmentService;
+use App\Models\AppointmentStatusHistory;
 use App\Models\Barber;
 use App\Models\Branch;
 use App\Models\Customer;
@@ -103,6 +104,51 @@ final class OperationalActivityTest extends TestCase
 
         $this->assertSame(1, $activity['items']['total']);
         $this->assertSame($included->public_id, $activity['items']['data'][0]['public_id']);
+    }
+
+    public function test_pulso_en_vivo_y_linea_de_tiempo_de_estados_reales(): void
+    {
+        [$tenant, $owner] = $this->context(self::ZONE);
+        $branch = $this->branch($tenant);
+        $barber = $this->barber($tenant);
+        $customer = $this->customer($tenant, 'Nora');
+        $service = $this->service($tenant, 'Corte');
+
+        $this->appointment($tenant, $branch, $barber, $customer, Appointment::STATUS_IN_SERVICE, '2026-11-28 10:00', $service);
+        $this->appointment($tenant, $branch, $barber, $customer, Appointment::STATUS_CHECKED_IN, '2026-11-28 10:30', $service);
+        $this->appointment($tenant, $branch, $barber, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 11:20', $service);
+        $late = $this->appointment($tenant, $branch, $barber, $customer, Appointment::STATUS_CONFIRMED, '2026-11-28 09:00', $service);
+
+        AppointmentStatusHistory::factory()->create([
+            'tenant_id' => $tenant->id,
+            'appointment_id' => $late->id,
+            'from_status' => Appointment::STATUS_PENDING,
+            'to_status' => Appointment::STATUS_CONFIRMED,
+            'changed_by_type' => 'user',
+            'created_at' => CarbonImmutable::parse('2026-11-28 10:15', self::ZONE)->utc(),
+        ]);
+
+        $activity = $this->activity($this->open($owner, $tenant));
+
+        $this->assertSame(1, $activity['live']['in_service']);
+        $this->assertSame(1, $activity['live']['checked_in']);
+        $this->assertSame(1, $activity['live']['starting_soon']);
+        $this->assertSame(1, $activity['live']['overdue']);
+        $this->assertSame(30, $activity['live']['refresh_interval_seconds']);
+        $this->assertSame(
+            ['overdue', 'in_service', 'checked_in', 'starting_soon'],
+            array_column($activity['live']['alerts'], 'key'),
+        );
+
+        $this->assertCount(1, $activity['timeline']);
+        $entry = $activity['timeline'][0];
+        $this->assertSame('Cambió de Pendiente a Confirmada', $entry['label']);
+        $this->assertSame('2026-11-28', $entry['date']);
+        $this->assertSame('10:15', $entry['time']);
+        $this->assertSame($late->public_id, $entry['appointment']['public_id']);
+        $this->assertSame('Nora Prueba', $entry['customer']);
+        $this->assertStringContainsString('/actividad', $entry['appointment']['href']);
+        $this->assertStringContainsString($late->public_id, $entry['appointment']['href']);
     }
 
     public function test_separacion_correcta_de_actividades_por_seccion(): void

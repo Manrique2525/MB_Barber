@@ -3,6 +3,7 @@
 namespace App\Services\Operations;
 
 use App\Models\Appointment;
+use App\Models\AppointmentStatusHistory;
 use App\Models\Barber;
 use App\Models\Branch;
 use App\Models\Tenant;
@@ -19,6 +20,10 @@ final class OperationalActivityService
 
     public const PER_PAGE = [15, 25, 50];
 
+    public const LIVE_REFRESH_SECONDS = 30;
+
+    public const TIMELINE_LIMIT = 12;
+
     public function __construct(
         private readonly TenantTimezoneResolver $timezoneResolver,
         private readonly AppointmentDayScope $scope,
@@ -32,6 +37,7 @@ final class OperationalActivityService
         $timezones = $this->scope->timezones($tenant, $tenantTimezone);
         $bounds = $this->scope->dayBounds((string) $filters['date'], $timezones);
         $base = $this->scope->baseQuery($tenant, $filters, $context);
+        $summary = $this->summary($base, $bounds, $now);
 
         return [
             'available' => true,
@@ -49,7 +55,9 @@ final class OperationalActivityService
                 'appointment' => (string) $filters['appointment'],
             ],
             'options' => $this->options($tenant, $context),
-            'summary' => $this->summary($base, $bounds, $now),
+            'live' => $this->live($base, $bounds, $now),
+            'summary' => $summary,
+            'timeline' => $this->timeline($base, $bounds, $now, (string) $filters['section'], $tenant),
             'items' => $this->items($base, $bounds, $now, $filters, $context, $tenant),
             'unavailable' => $this->unavailable(),
             'notice' => $this->notice($tenantTimezone, $timezones),
@@ -404,6 +412,186 @@ final class OperationalActivityService
             'enabled' => false,
             'reason' => $reason,
         ];
+    }
+
+    /** @return array<string, mixed> */
+    private function live(Builder $base, array $bounds, CarbonImmutable $now): array
+    {
+        $soon = $now->addMinutes(30);
+        $liveQuery = clone $base;
+        $this->scope->applyScheduleWindow($liveQuery, $bounds);
+        $metrics = $liveQuery
+            ->whereIn('appointments.status', AppointmentDayScope::ACTIVE_STATUSES)
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN appointments.status = ? THEN 1 ELSE 0 END), 0) as in_service, '.
+                'COALESCE(SUM(CASE WHEN appointments.status = ? THEN 1 ELSE 0 END), 0) as checked_in, '.
+                'COALESCE(SUM(CASE WHEN appointments.status IN (?, ?) AND appointments.start_at_utc >= ? AND appointments.start_at_utc < ? THEN 1 ELSE 0 END), 0) as starting_soon, '.
+                'COALESCE(SUM(CASE WHEN appointments.status IN (?, ?) AND appointments.start_at_utc < ? THEN 1 ELSE 0 END), 0) as overdue',
+                [
+                    Appointment::STATUS_IN_SERVICE,
+                    Appointment::STATUS_CHECKED_IN,
+                    Appointment::STATUS_PENDING,
+                    Appointment::STATUS_CONFIRMED,
+                    $now,
+                    $soon,
+                    Appointment::STATUS_PENDING,
+                    Appointment::STATUS_CONFIRMED,
+                    $now,
+                ],
+            )
+            ->first();
+
+        $inService = (int) ($metrics?->in_service ?? 0);
+        $checkedIn = (int) ($metrics?->checked_in ?? 0);
+        $startingSoon = (int) ($metrics?->starting_soon ?? 0);
+        $overdue = (int) ($metrics?->overdue ?? 0);
+        $alerts = [];
+
+        if ($overdue > 0) {
+            $alerts[] = [
+                'key' => 'overdue',
+                'tone' => 'danger',
+                'label' => 'Citas atrasadas',
+                'description' => $overdue === 1
+                    ? 'Hay 1 cita confirmada o pendiente cuya hora de inicio ya pasó.'
+                    : 'Hay '.$overdue.' citas confirmadas o pendientes cuya hora de inicio ya pasó.',
+            ];
+        }
+
+        if ($inService > 0) {
+            $alerts[] = [
+                'key' => 'in_service',
+                'tone' => 'info',
+                'label' => 'Servicios en curso',
+                'description' => $inService === 1
+                    ? 'Hay 1 cita en servicio en este momento.'
+                    : 'Hay '.$inService.' citas en servicio en este momento.',
+            ];
+        }
+
+        if ($checkedIn > 0) {
+            $alerts[] = [
+                'key' => 'checked_in',
+                'tone' => 'warning',
+                'label' => 'Clientes con check-in',
+                'description' => $checkedIn === 1
+                    ? 'Hay 1 cliente esperando inicio de servicio.'
+                    : 'Hay '.$checkedIn.' clientes esperando inicio de servicio.',
+            ];
+        }
+
+        if ($startingSoon > 0) {
+            $alerts[] = [
+                'key' => 'starting_soon',
+                'tone' => 'warning',
+                'label' => 'Inicios próximos',
+                'description' => $startingSoon === 1
+                    ? 'Hay 1 cita que inicia en los próximos 30 minutos.'
+                    : 'Hay '.$startingSoon.' citas que inician en los próximos 30 minutos.',
+            ];
+        }
+
+        return [
+            'refresh_interval_seconds' => self::LIVE_REFRESH_SECONDS,
+            'in_service' => $inService,
+            'checked_in' => $checkedIn,
+            'starting_soon' => $startingSoon,
+            'overdue' => $overdue,
+            'alerts' => $alerts,
+        ];
+    }
+
+    /**
+     * @param  array<string, array{date: string, start: CarbonImmutable, end_exclusive: CarbonImmutable}>  $bounds
+     * @return list<array<string, mixed>>
+     */
+    private function timeline(
+        Builder $base,
+        array $bounds,
+        CarbonImmutable $now,
+        string $section,
+        Tenant $tenant,
+    ): array {
+        $visible = clone $base;
+        $this->scope->applySection($visible, $section, $bounds, $now);
+
+        $rows = AppointmentStatusHistory::query()
+            ->join('appointments as timeline_appointments', function ($join): void {
+                $join->on('timeline_appointments.id', '=', 'appointment_status_histories.appointment_id')
+                    ->on('timeline_appointments.tenant_id', '=', 'appointment_status_histories.tenant_id');
+            })
+            ->leftJoin('branches as timeline_branches', 'timeline_branches.id', '=', 'timeline_appointments.branch_id')
+            ->leftJoin('barbers as timeline_barbers', 'timeline_barbers.id', '=', 'timeline_appointments.barber_id')
+            ->leftJoin('customers as timeline_customers', 'timeline_customers.id', '=', 'timeline_appointments.customer_id')
+            ->whereIn('appointment_status_histories.appointment_id', $visible->select('appointments.id'))
+            ->orderByDesc('appointment_status_histories.created_at')
+            ->orderByDesc('appointment_status_histories.id')
+            ->limit(self::TIMELINE_LIMIT)
+            ->get([
+                'appointment_status_histories.id as history_id',
+                'appointment_status_histories.from_status',
+                'appointment_status_histories.to_status',
+                'appointment_status_histories.created_at',
+                'appointment_status_histories.changed_by_type',
+                'appointment_status_histories.reason',
+                'timeline_appointments.public_id as appointment_public_id',
+                'timeline_appointments.start_at_utc',
+                'timeline_appointments.local_timezone',
+                'timeline_branches.public_id as branch_public_id',
+                'timeline_branches.name as branch_name',
+                'timeline_branches.timezone as branch_timezone',
+                'timeline_barbers.first_name as barber_first_name',
+                'timeline_barbers.last_name as barber_last_name',
+                'timeline_customers.public_id as customer_public_id',
+                'timeline_customers.first_name as customer_first_name',
+                'timeline_customers.last_name as customer_last_name',
+            ]);
+
+        $tenantTimezone = $this->timezoneResolver->resolve($tenant);
+
+        return $rows->map(function (AppointmentStatusHistory $row) use ($tenant, $tenantTimezone): array {
+            $timezone = $this->scope->safeTimezone((string) $row->local_timezone, $tenantTimezone);
+            $occurredAt = $row->created_at instanceof \DateTimeInterface
+                ? CarbonImmutable::instance($row->created_at)
+                : CarbonImmutable::parse((string) $row->created_at, 'UTC');
+            $toLabel = ExecutiveReportDefinitions::STATUS_LABELS[$row->to_status] ?? $row->to_status;
+            $fromLabel = $row->from_status === null
+                ? null
+                : (ExecutiveReportDefinitions::STATUS_LABELS[$row->from_status] ?? $row->from_status);
+            $startAt = CarbonImmutable::parse((string) $row->start_at_utc, 'UTC');
+            $customerName = trim((string) $row->customer_first_name.' '.(string) $row->customer_last_name);
+            $barberName = trim((string) $row->barber_first_name.' '.(string) $row->barber_last_name);
+
+            return [
+                'key' => 'history-'.$row->history_id,
+                'label' => $fromLabel === null
+                    ? 'Cita creada como '.$toLabel
+                    : 'Cambió de '.$fromLabel.' a '.$toLabel,
+                'from_status' => $row->from_status,
+                'from_status_label' => $fromLabel,
+                'to_status' => $row->to_status,
+                'to_status_label' => $toLabel,
+                'date' => $this->timezoneResolver->toLocal($occurredAt, $timezone)->toDateString(),
+                'time' => $this->timezoneResolver->toLocal($occurredAt, $timezone)->format('H:i'),
+                'timezone' => $timezone,
+                'reason' => $row->reason,
+                'actor_type' => $row->changed_by_type,
+                'appointment' => [
+                    'public_id' => $row->appointment_public_id,
+                    'href' => route('app.activity.index', [
+                        'tenantSlug' => $tenant->slug,
+                        'date' => $this->timezoneResolver->toLocal($startAt, $timezone)->toDateString(),
+                        'appointment' => $row->appointment_public_id,
+                    ], false),
+                ],
+                'branch' => $row->branch_public_id === null ? null : [
+                    'public_id' => $row->branch_public_id,
+                    'name' => $row->branch_name,
+                ],
+                'barber' => $barberName === '' ? null : $barberName,
+                'customer' => $customerName === '' ? null : $customerName,
+            ];
+        })->all();
     }
 
     private function options(Tenant $tenant, TenantContext $context): array

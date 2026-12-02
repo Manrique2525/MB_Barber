@@ -1761,6 +1761,40 @@ export interface OperationalActivityUnavailable {
     reason: string;
 }
 
+export interface OperationalActivityLiveAlert {
+    key: string;
+    tone: 'danger' | 'warning' | 'info' | 'success';
+    label: string;
+    description: string;
+}
+
+export interface OperationalActivityLive {
+    refresh_interval_seconds: number;
+    in_service: number;
+    checked_in: number;
+    starting_soon: number;
+    overdue: number;
+    alerts: OperationalActivityLiveAlert[];
+}
+
+export interface OperationalActivityTimelineEntry {
+    key: string;
+    label: string;
+    from_status: string | null;
+    from_status_label: string | null;
+    to_status: string;
+    to_status_label: string;
+    date: string;
+    time: string;
+    timezone: string;
+    reason: string | null;
+    actor_type: string | null;
+    appointment: { public_id: string; href: string };
+    branch: { public_id: string; name: string } | null;
+    barber: string | null;
+    customer: string | null;
+}
+
 export interface OperationalActivityProps {
     available: boolean;
     generated_at: { date: string; time: string };
@@ -1769,7 +1803,9 @@ export interface OperationalActivityProps {
     scope: 'tenant' | 'own_barber';
     filters: OperationalActivityFilters;
     options: OperationalActivityOptions;
+    live: OperationalActivityLive;
     summary: OperationalActivitySummary[];
+    timeline: OperationalActivityTimelineEntry[];
     items: Paginated<OperationalActivityItem>;
     unavailable: OperationalActivityUnavailable[];
     notice: string;
