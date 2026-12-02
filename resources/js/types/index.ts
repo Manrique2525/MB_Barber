@@ -1792,6 +1792,55 @@ export interface OperationalActivityWorkload {
     by_branch: OperationalActivityWorkloadRow[];
 }
 
+export interface OperationalActivityIncidentMoment {
+    date: string;
+    time: string;
+    timezone: string;
+}
+
+export interface OperationalActivityIncidentOption {
+    value: string;
+    label: string;
+}
+
+export interface OperationalActivityIncidentAppointment {
+    public_id: string;
+    date: string;
+    time: string;
+    end_time: string;
+    href: string;
+    branch: { public_id: string; name: string } | null;
+    barber: string | null;
+    customer: string | null;
+}
+
+export interface OperationalActivityIncident {
+    public_id: string;
+    type: string;
+    type_label: string;
+    status: 'open' | 'resolved';
+    status_label: string;
+    description: string;
+    resolution_note: string | null;
+    reported_by: string | null;
+    reported_at: OperationalActivityIncidentMoment;
+    resolved_by: string | null;
+    resolved_at: OperationalActivityIncidentMoment | null;
+    can_resolve: boolean;
+    appointment: OperationalActivityIncidentAppointment;
+}
+
+export interface OperationalActivityIncidents {
+    can_create: boolean;
+    can_resolve: boolean;
+    types: OperationalActivityIncidentOption[];
+    open: OperationalActivityIncident[];
+    history: OperationalActivityIncident[];
+    history_limit: number;
+    limited: boolean;
+    notice: string;
+}
+
 export interface OperationalActivityTimelineEntry {
     key: string;
     label: string;
@@ -1821,6 +1870,7 @@ export interface OperationalActivityProps {
     live: OperationalActivityLive;
     summary: OperationalActivitySummary[];
     workload: OperationalActivityWorkload;
+    incidents: OperationalActivityIncidents;
     timeline: OperationalActivityTimelineEntry[];
     items: Paginated<OperationalActivityItem>;
     unavailable: OperationalActivityUnavailable[];

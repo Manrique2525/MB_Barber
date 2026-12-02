@@ -27,6 +27,7 @@ final class OperationalActivityService
     public function __construct(
         private readonly TenantTimezoneResolver $timezoneResolver,
         private readonly AppointmentDayScope $scope,
+        private readonly AppointmentIncidentService $incidents,
     ) {}
 
     /** @param array<string, mixed> $filters */
@@ -58,6 +59,7 @@ final class OperationalActivityService
             'live' => $this->live($base, $bounds, $now),
             'summary' => $summary,
             'workload' => $this->workload($base, $bounds, $now, $tenant, $context, (string) $filters['date']),
+            'incidents' => $this->incidents->forActivity($base, $tenant, $context, $tenantTimezone),
             'timeline' => $this->timeline($base, $bounds, $now, (string) $filters['section'], $tenant),
             'items' => $this->items($base, $bounds, $now, $filters, $context, $tenant),
             'unavailable' => $this->unavailable(),

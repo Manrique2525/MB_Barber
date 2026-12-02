@@ -6,6 +6,7 @@ import StatCard from '@/components/app/StatCard';
 import AppLayout from '@/layouts/AppLayout';
 import type {
     OperationalActivityFilters,
+    OperationalActivityIncident,
     OperationalActivityItem,
     OperationalActivityLiveAlert,
     OperationalActivityPageProps,
@@ -33,7 +34,158 @@ const alertToneClass: Record<OperationalActivityLiveAlert['tone'], string> = {
         'border-green-200 bg-green-50 text-green-800 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-200',
 };
 
+const incidentStatusClass: Record<OperationalActivityIncident['status'], string> = {
+    open: 'status-badge status-warning',
+    resolved: 'status-badge status-success',
+};
+
 const formatNumber = (value: number) => new Intl.NumberFormat('es-ES').format(value);
+
+function IncidentList({
+    id,
+    title,
+    empty,
+    incidents,
+    resolvingId,
+    resolutionNote,
+    resolutionSubmitting,
+    onStartResolve,
+    onCancelResolve,
+    onResolutionNote,
+    onResolve,
+}: {
+    id: string;
+    title: string;
+    empty: string;
+    incidents: OperationalActivityIncident[];
+    resolvingId: string | null;
+    resolutionNote: string;
+    resolutionSubmitting: boolean;
+    onStartResolve: (incident: OperationalActivityIncident) => void;
+    onCancelResolve: () => void;
+    onResolutionNote: (value: string) => void;
+    onResolve: (event: FormEvent<HTMLFormElement>, incident: OperationalActivityIncident) => void;
+}) {
+    return (
+        <section aria-labelledby={id} className="min-w-0">
+            <h3 id={id} className="text-sm font-semibold text-gray-900 dark:text-white">
+                {title}
+            </h3>
+            {incidents.length === 0 ? (
+                <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">{empty}</p>
+            ) : (
+                <ul className="mt-3 divide-y divide-gray-100 dark:divide-gray-800">
+                    {incidents.map((incident) => {
+                        const resolving = resolvingId === incident.public_id;
+
+                        return (
+                            <li key={incident.public_id} className="py-3 first:pt-0 last:pb-0">
+                                <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className={incidentStatusClass[incident.status]}>
+                                                {incident.status_label}
+                                            </span>
+                                            <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                                {incident.type_label}
+                                            </p>
+                                        </div>
+                                        <p className="mt-1 text-sm text-gray-800 dark:text-gray-100">
+                                            {incident.description}
+                                        </p>
+                                        <p className="mt-1 text-xs text-gray-500 tabular-nums dark:text-gray-400">
+                                            Cita {incident.appointment.date}{' '}
+                                            {incident.appointment.time}–
+                                            {incident.appointment.end_time} ·{' '}
+                                            {incident.appointment.branch?.name ?? 'Sin sucursal'} ·{' '}
+                                            {incident.appointment.barber ?? 'Sin barbero'} ·{' '}
+                                            {incident.appointment.customer ?? 'Sin cliente'}
+                                        </p>
+                                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                            Registrada por{' '}
+                                            {incident.reported_by ?? 'usuario no disponible'} ·{' '}
+                                            {incident.reported_at.date} {incident.reported_at.time}{' '}
+                                            · {incident.reported_at.timezone}
+                                        </p>
+                                        {incident.resolved_at && (
+                                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                                Resuelta por{' '}
+                                                {incident.resolved_by ?? 'usuario no disponible'} ·{' '}
+                                                {incident.resolved_at.date}{' '}
+                                                {incident.resolved_at.time}
+                                                {incident.resolution_note
+                                                    ? ` · Nota: ${incident.resolution_note}`
+                                                    : ''}
+                                            </p>
+                                        )}
+                                    </div>
+                                    <div className="flex shrink-0 flex-col items-start gap-2">
+                                        <Link
+                                            href={incident.appointment.href}
+                                            className="btn-tertiary justify-start px-2 py-1 text-xs"
+                                            preserveScroll
+                                        >
+                                            Ver cita
+                                        </Link>
+                                        {incident.can_resolve && !resolving && (
+                                            <button
+                                                type="button"
+                                                className="btn-tertiary justify-start px-2 py-1 text-xs"
+                                                onClick={() => onStartResolve(incident)}
+                                            >
+                                                Resolver
+                                            </button>
+                                        )}
+                                        {resolving && (
+                                            <form
+                                                className="w-full min-w-64 space-y-2"
+                                                onSubmit={(event) => onResolve(event, incident)}
+                                            >
+                                                <label className="block">
+                                                    <span className="label text-xs">
+                                                        Nota de resolución (opcional)
+                                                    </span>
+                                                    <textarea
+                                                        className="input mt-1 min-h-20 w-full text-xs"
+                                                        maxLength={2000}
+                                                        value={resolutionNote}
+                                                        onChange={(event) =>
+                                                            onResolutionNote(event.target.value)
+                                                        }
+                                                        placeholder="Detalle breve del cierre"
+                                                    />
+                                                </label>
+                                                <div className="flex flex-wrap gap-2">
+                                                    <button
+                                                        type="submit"
+                                                        className="btn-primary px-2 py-1 text-xs"
+                                                        disabled={resolutionSubmitting}
+                                                    >
+                                                        {resolutionSubmitting
+                                                            ? 'Guardando…'
+                                                            : 'Confirmar'}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="btn-tertiary px-2 py-1 text-xs"
+                                                        onClick={onCancelResolve}
+                                                        disabled={resolutionSubmitting}
+                                                    >
+                                                        Cancelar
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        )}
+                                    </div>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+        </section>
+    );
+}
 
 function WorkloadList({
     id,
@@ -107,6 +259,7 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
         live,
         summary,
         workload,
+        incidents,
         timeline,
         items,
         unavailable,
@@ -118,6 +271,13 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
     const [current, setCurrent] = useState<OperationalActivityFilters>(filters);
     const [loading, setLoading] = useState(false);
     const [autoRefresh, setAutoRefresh] = useState(true);
+    const [incidentTarget, setIncidentTarget] = useState<OperationalActivityItem | null>(null);
+    const [incidentType, setIncidentType] = useState(incidents.types[0]?.value ?? '');
+    const [incidentDescription, setIncidentDescription] = useState('');
+    const [incidentSubmitting, setIncidentSubmitting] = useState(false);
+    const [resolvingIncident, setResolvingIncident] = useState<string | null>(null);
+    const [resolutionNote, setResolutionNote] = useState('');
+    const [resolutionSubmitting, setResolutionSubmitting] = useState(false);
 
     useEffect(() => {
         setCurrent(filters);
@@ -199,7 +359,79 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
 
     const apply = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        setIncidentTarget(null);
+        setResolvingIncident(null);
         reload(1);
+    };
+
+    const selectIncidentAppointment = (item: OperationalActivityItem) => {
+        setIncidentTarget(item);
+        setIncidentType(incidents.types[0]?.value ?? '');
+        setIncidentDescription('');
+        setResolvingIncident(null);
+
+        window.requestAnimationFrame(() => {
+            document
+                .getElementById('incident-composer')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    };
+
+    const submitIncident = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        if (incidentTarget === null) {
+            return;
+        }
+
+        router.post(
+            `${base}/incidencias`,
+            {
+                appointment: incidentTarget.public_id,
+                type: incidentType,
+                description: incidentDescription,
+            },
+            {
+                preserveScroll: true,
+                onStart: () => setIncidentSubmitting(true),
+                onFinish: () => setIncidentSubmitting(false),
+                onSuccess: () => {
+                    setIncidentTarget(null);
+                    setIncidentDescription('');
+                },
+            },
+        );
+    };
+
+    const startResolve = (incident: OperationalActivityIncident) => {
+        setResolvingIncident(incident.public_id);
+        setResolutionNote('');
+    };
+
+    const cancelResolve = () => {
+        setResolvingIncident(null);
+        setResolutionNote('');
+    };
+
+    const resolveIncident = (
+        event: FormEvent<HTMLFormElement>,
+        incident: OperationalActivityIncident,
+    ) => {
+        event.preventDefault();
+
+        router.patch(
+            `${base}/incidencias/${encodeURIComponent(incident.public_id)}/resolver`,
+            { resolution_note: resolutionNote },
+            {
+                preserveScroll: true,
+                onStart: () => setResolutionSubmitting(true),
+                onFinish: () => setResolutionSubmitting(false),
+                onSuccess: () => {
+                    setResolvingIncident(null);
+                    setResolutionNote('');
+                },
+            },
+        );
     };
 
     const change = <K extends keyof OperationalActivityFilters>(
@@ -466,6 +698,133 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
                         )}
                     </Card>
 
+                    <Card
+                        title="Incidencias operativas"
+                        bodyClassName="p-5 sm:p-6"
+                        className="mb-6"
+                        actions={
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                                {incidents.open.length} abiertas · {incidents.history.length}{' '}
+                                cierres recientes
+                            </span>
+                        }
+                    >
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {incidents.notice}
+                        </p>
+
+                        {incidentTarget && (
+                            <div
+                                id="incident-composer"
+                                className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/30 dark:bg-amber-500/10"
+                            >
+                                <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                                    Nueva incidencia para{' '}
+                                    {incidentTarget.customer?.display_name ?? 'cita sin cliente'}
+                                </p>
+                                <p className="mt-1 text-xs text-gray-600 tabular-nums dark:text-gray-300">
+                                    {incidentTarget.date} {incidentTarget.time}–
+                                    {incidentTarget.end_time} ·{' '}
+                                    {incidentTarget.branch?.name ?? 'Sin sucursal'} ·{' '}
+                                    {incidentTarget.barber?.name ?? 'Sin barbero'}
+                                </p>
+                                <form
+                                    className="mt-3 grid gap-3 lg:grid-cols-2"
+                                    onSubmit={submitIncident}
+                                >
+                                    <label className="block">
+                                        <span className="label">Tipo de incidencia</span>
+                                        <select
+                                            className="input mt-1.5"
+                                            value={incidentType}
+                                            onChange={(event) =>
+                                                setIncidentType(event.target.value)
+                                            }
+                                        >
+                                            {incidents.types.map((option) => (
+                                                <option key={option.value} value={option.value}>
+                                                    {option.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+                                    <label className="block lg:col-span-2">
+                                        <span className="label">Descripción</span>
+                                        <textarea
+                                            className="input mt-1.5 min-h-24 w-full"
+                                            maxLength={2000}
+                                            minLength={3}
+                                            required
+                                            value={incidentDescription}
+                                            onChange={(event) =>
+                                                setIncidentDescription(event.target.value)
+                                            }
+                                            placeholder="Describe la incidencia sin cambiar el estado de la cita."
+                                        />
+                                    </label>
+                                    <div className="flex flex-wrap gap-2 lg:col-span-2">
+                                        <button
+                                            type="submit"
+                                            className="btn-primary"
+                                            disabled={incidentSubmitting}
+                                        >
+                                            {incidentSubmitting
+                                                ? 'Guardando…'
+                                                : 'Registrar incidencia'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="btn-tertiary"
+                                            onClick={() => {
+                                                setIncidentTarget(null);
+                                                setIncidentDescription('');
+                                            }}
+                                            disabled={incidentSubmitting}
+                                        >
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+
+                        {incidents.can_create && incidentTarget === null && (
+                            <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">
+                                Usa «Registrar incidencia» en una cita visible para abrir el
+                                formulario.
+                            </p>
+                        )}
+
+                        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+                            <IncidentList
+                                id="incidents-open"
+                                title="Abiertas"
+                                empty="No hay incidencias abiertas para la selección actual."
+                                incidents={incidents.open}
+                                resolvingId={resolvingIncident}
+                                resolutionNote={resolutionNote}
+                                resolutionSubmitting={resolutionSubmitting}
+                                onStartResolve={startResolve}
+                                onCancelResolve={cancelResolve}
+                                onResolutionNote={setResolutionNote}
+                                onResolve={resolveIncident}
+                            />
+                            <IncidentList
+                                id="incidents-history"
+                                title={`Historial reciente (últimos ${incidents.history_limit})`}
+                                empty="No hay incidencias resueltas para la selección actual."
+                                incidents={incidents.history}
+                                resolvingId={resolvingIncident}
+                                resolutionNote={resolutionNote}
+                                resolutionSubmitting={resolutionSubmitting}
+                                onStartResolve={startResolve}
+                                onCancelResolve={cancelResolve}
+                                onResolutionNote={setResolutionNote}
+                                onResolve={resolveIncident}
+                            />
+                        </div>
+                    </Card>
+
                     <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{notice}</p>
 
                     <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
@@ -700,6 +1059,19 @@ export default function OperationalActivityIndex({ activity }: OperationalActivi
                                                                                 {action.reason}
                                                                             </span>
                                                                         ),
+                                                                    )}
+                                                                    {incidents.can_create && (
+                                                                        <button
+                                                                            type="button"
+                                                                            className="btn-tertiary justify-start px-2 py-1 text-xs"
+                                                                            onClick={() =>
+                                                                                selectIncidentAppointment(
+                                                                                    item,
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            Registrar incidencia
+                                                                        </button>
                                                                     )}
                                                                 </div>
                                                             </td>

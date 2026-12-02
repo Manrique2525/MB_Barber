@@ -11,6 +11,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
     routerGet: vi.fn(),
+    routerPost: vi.fn(),
+    routerPatch: vi.fn(),
     usePageMock: vi.fn(),
 }));
 
@@ -29,7 +31,11 @@ vi.mock('@inertiajs/react', () => ({
             {children}
         </a>
     ),
-    router: { get: mocks.routerGet },
+    router: {
+        get: mocks.routerGet,
+        post: mocks.routerPost,
+        patch: mocks.routerPatch,
+    },
     usePage: () => mocks.usePageMock(),
 }));
 
@@ -188,6 +194,81 @@ const props = (overrides: Partial<OperationalActivityProps> = {}): OperationalAc
                 },
             ],
         },
+        incidents: {
+            can_create: true,
+            can_resolve: true,
+            types: [
+                { value: 'delay', label: 'Retraso en la cita' },
+                { value: 'other', label: 'Otro' },
+            ],
+            open: [
+                {
+                    public_id: '01JINCIDENT0000000000000001',
+                    type: 'delay',
+                    type_label: 'Retraso en la cita',
+                    status: 'open',
+                    status_label: 'Abierta',
+                    description: 'El cliente llegó diez minutos tarde.',
+                    resolution_note: null,
+                    reported_by: 'Owner Prueba',
+                    reported_at: {
+                        date: '2026-11-28',
+                        time: '10:05',
+                        timezone: 'America/Santo_Domingo',
+                    },
+                    resolved_by: null,
+                    resolved_at: null,
+                    can_resolve: true,
+                    appointment: {
+                        public_id: '01JACTIVITY00000000000000001',
+                        date: '2026-11-28',
+                        time: '10:00',
+                        end_time: '10:30',
+                        href: '/app/mb/actividad?appointment=01JACTIVITY00000000000000001',
+                        branch: { public_id: '01JBRANCH', name: 'Central' },
+                        barber: 'Luis Pérez',
+                        customer: 'Ana Prueba',
+                    },
+                },
+            ],
+            history: [
+                {
+                    public_id: '01JINCIDENT0000000000000002',
+                    type: 'other',
+                    type_label: 'Otro',
+                    status: 'resolved',
+                    status_label: 'Resuelta',
+                    description: 'Se atendió fuera del horario previsto.',
+                    resolution_note: 'Cliente atendido sin cambios en la cita.',
+                    reported_by: 'Owner Prueba',
+                    reported_at: {
+                        date: '2026-11-28',
+                        time: '09:10',
+                        timezone: 'America/Santo_Domingo',
+                    },
+                    resolved_by: 'Owner Prueba',
+                    resolved_at: {
+                        date: '2026-11-28',
+                        time: '09:20',
+                        timezone: 'America/Santo_Domingo',
+                    },
+                    can_resolve: false,
+                    appointment: {
+                        public_id: '01JACTIVITY00000000000000003',
+                        date: '2026-11-28',
+                        time: '09:00',
+                        end_time: '09:30',
+                        href: '/app/mb/actividad?appointment=01JACTIVITY00000000000000003',
+                        branch: { public_id: '01JBRANCH', name: 'Central' },
+                        barber: 'Luis Pérez',
+                        customer: 'Beto Prueba',
+                    },
+                },
+            ],
+            history_limit: 20,
+            limited: false,
+            notice: 'Las incidencias respetan la sucursal, el barbero y la cita seleccionados, pero no el filtro de fecha de la jornada.',
+        },
         items: {
             current_page: 1,
             data: [item()],
@@ -216,6 +297,8 @@ const renderActivity = (activity: OperationalActivityProps = props()) =>
 describe('Centro de actividad operativa', () => {
     beforeEach(() => {
         mocks.routerGet.mockReset();
+        mocks.routerPost.mockReset();
+        mocks.routerPatch.mockReset();
         mocks.usePageMock.mockReset();
         window.history.pushState({}, '', '/app/mb/actividad');
         mocks.usePageMock.mockReturnValue({
@@ -252,10 +335,15 @@ describe('Centro de actividad operativa', () => {
         expect(screen.getByText('Últimos cambios de estado')).toBeTruthy();
         expect(screen.getByText('Cambió de Pendiente a Confirmada')).toBeTruthy();
         expect(screen.getByText('2026-11-28 10:45 · America/Santo_Domingo')).toBeTruthy();
-        expect(screen.getByRole('link', { name: 'Ver cita' })).toHaveAttribute(
-            'href',
-            '/app/mb/actividad?appointment=01JACTIVITY00000000000000001',
-        );
+        expect(
+            screen
+                .getAllByRole('link', { name: 'Ver cita' })
+                .some(
+                    (link) =>
+                        link.getAttribute('href') ===
+                        '/app/mb/actividad?appointment=01JACTIVITY00000000000000001',
+                ),
+        ).toBe(true);
         expect(screen.getByRole('button', { name: 'Pausar automático' })).toHaveAttribute(
             'aria-pressed',
             'true',
@@ -357,5 +445,62 @@ describe('Centro de actividad operativa', () => {
             'href',
             expect.stringContaining('page=2'),
         );
+    });
+
+    it('registra y resuelve incidencias vinculadas a la cita seleccionada', () => {
+        renderActivity();
+
+        expect(screen.getByText('Incidencias operativas')).toBeTruthy();
+        expect(screen.getByText('El cliente llegó diez minutos tarde.')).toBeTruthy();
+        expect(screen.getByText(/Cliente atendido sin cambios en la cita./)).toBeTruthy();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Registrar incidencia' }));
+        fireEvent.change(screen.getByLabelText('Descripción'), {
+            target: { value: 'El cliente espera desde hace diez minutos.' },
+        });
+        fireEvent.submit(screen.getByLabelText('Descripción').closest('form')!);
+
+        expect(mocks.routerPost).toHaveBeenCalledWith(
+            '/app/mb/actividad/incidencias',
+            {
+                appointment: '01JACTIVITY00000000000000001',
+                type: 'delay',
+                description: 'El cliente espera desde hace diez minutos.',
+            },
+            expect.objectContaining({ preserveScroll: true }),
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Resolver' }));
+        fireEvent.change(screen.getByLabelText('Nota de resolución (opcional)'), {
+            target: { value: 'Se informó al cliente y se mantuvo el horario.' },
+        });
+        fireEvent.submit(screen.getByLabelText('Nota de resolución (opcional)').closest('form')!);
+
+        expect(mocks.routerPatch).toHaveBeenCalledWith(
+            '/app/mb/actividad/incidencias/01JINCIDENT0000000000000001/resolver',
+            { resolution_note: 'Se informó al cliente y se mantuvo el horario.' },
+            expect.objectContaining({ preserveScroll: true }),
+        );
+    });
+
+    it('oculta acciones de incidencias cuando el rol solo puede consultar', () => {
+        const activity = props();
+
+        renderActivity(
+            props({
+                incidents: {
+                    ...activity.incidents,
+                    can_create: false,
+                    can_resolve: false,
+                    open: activity.incidents.open.map((incident) => ({
+                        ...incident,
+                        can_resolve: false,
+                    })),
+                },
+            }),
+        );
+
+        expect(screen.queryByRole('button', { name: 'Registrar incidencia' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Resolver' })).toBeNull();
     });
 });
