@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\App\AppointmentCareController;
+use App\Http\Controllers\App\AppointmentControlCenterController;
 use App\Http\Controllers\App\AppointmentIncidentController;
 use App\Http\Controllers\App\AuditLogController;
 use App\Http\Controllers\App\AvailabilityController;
@@ -195,6 +196,9 @@ Route::prefix('app/{tenantSlug}')
 
             Route::get('/availability', [AvailabilityController::class, 'index'])->name('app.availability.index');
             Route::get('/availability/slots', [AvailabilityController::class, 'show'])->name('app.availability.show');
+
+            Route::get('/control-citas', [AppointmentControlCenterController::class, 'index'])
+                ->name('app.appointments.control.index');
 
             Route::get('/actividad', [OperationalActivityController::class, 'index'])
                 ->name('app.activity.index');

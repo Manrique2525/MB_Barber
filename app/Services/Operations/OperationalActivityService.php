@@ -33,14 +33,25 @@ final class OperationalActivityService
     /** @param array<string, mixed> $filters */
     public function index(Tenant $tenant, array $filters, TenantContext $context): array
     {
+        return $this->payload($tenant, $filters, $context, true);
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function signals(Tenant $tenant, array $filters, TenantContext $context): array
+    {
+        return $this->payload($tenant, $filters, $context, false);
+    }
+
+    /** @param array<string, mixed> $filters */
+    private function payload(Tenant $tenant, array $filters, TenantContext $context, bool $withItems): array
+    {
         $now = CarbonImmutable::now('UTC');
         $tenantTimezone = $this->timezoneResolver->resolve($tenant);
         $timezones = $this->scope->timezones($tenant, $tenantTimezone);
         $bounds = $this->scope->dayBounds((string) $filters['date'], $timezones);
         $base = $this->scope->baseQuery($tenant, $filters, $context);
         $summary = $this->summary($base, $bounds, $now);
-
-        return [
+        $payload = [
             'available' => true,
             'generated_at' => $this->scope->localMoment($now, $tenantTimezone),
             'date' => (string) $filters['date'],
@@ -61,10 +72,15 @@ final class OperationalActivityService
             'workload' => $this->workload($base, $bounds, $now, $tenant, $context, (string) $filters['date']),
             'incidents' => $this->incidents->forActivity($base, $tenant, $context, $tenantTimezone),
             'timeline' => $this->timeline($base, $bounds, $now, (string) $filters['section'], $tenant),
-            'items' => $this->items($base, $bounds, $now, $filters, $context, $tenant),
             'unavailable' => $this->unavailable(),
             'notice' => $this->notice($tenantTimezone, $timezones),
         ];
+
+        if ($withItems) {
+            $payload['items'] = $this->items($base, $bounds, $now, $filters, $context, $tenant);
+        }
+
+        return $payload;
     }
 
     /** @param array<string, array{start: CarbonImmutable, end_exclusive: CarbonImmutable}> $bounds */
@@ -78,13 +94,56 @@ final class OperationalActivityService
             'no_show' => ['No asistió', 'danger'],
         ];
 
+        $active = clone $base;
+        $this->scope->applyScheduleWindow($active, $bounds);
+        $activeCounts = $active->selectRaw(
+            'COALESCE(SUM(CASE WHEN appointments.status IN (?, ?) OR (appointments.status IN (?, ?) AND appointments.start_at_utc < ?) THEN 1 ELSE 0 END), 0) as attention, '.
+            'COALESCE(SUM(CASE WHEN appointments.status IN (?, ?) AND appointments.start_at_utc >= ? THEN 1 ELSE 0 END), 0) as upcoming',
+            [
+                Appointment::STATUS_IN_SERVICE,
+                Appointment::STATUS_CHECKED_IN,
+                Appointment::STATUS_PENDING,
+                Appointment::STATUS_CONFIRMED,
+                $now,
+                Appointment::STATUS_PENDING,
+                Appointment::STATUS_CONFIRMED,
+                $now,
+            ],
+        )->first();
+
+        $terminal = clone $base;
+        $terminal->where(function (Builder $outer) use ($bounds): void {
+            foreach (AppointmentDayScope::TERMINAL_COLUMNS as $status => $column) {
+                $outer->orWhere(function (Builder $one) use ($status, $column, $bounds): void {
+                    $one->where('appointments.status', $status)
+                        ->whereNotNull('appointments.'.$column);
+                    $this->scope->applyEventWindow($one, $bounds, $column);
+                });
+            }
+        });
+
+        $terminalCounts = [];
+        foreach ($terminal
+            ->selectRaw('appointments.status as terminal_status, COUNT(*) as aggregate')
+            ->groupBy('appointments.status')
+            ->get() as $row) {
+            $terminalCounts[(string) $row->terminal_status] = (int) $row->aggregate;
+        }
+
+        $counts = [
+            'attention' => (int) ($activeCounts?->attention ?? 0),
+            'upcoming' => (int) ($activeCounts?->upcoming ?? 0),
+        ];
+
+        foreach (array_keys(AppointmentDayScope::TERMINAL_COLUMNS) as $status) {
+            $counts[$status] = $terminalCounts[$status] ?? 0;
+        }
+
         $summary = [];
         $total = 0;
 
         foreach ($definitions as $section => [$label, $tone]) {
-            $query = clone $base;
-            $this->scope->applySection($query, $section, $bounds, $now);
-            $count = $query->count();
+            $count = $counts[$section] ?? 0;
             $total += $count;
             $summary[] = [
                 'key' => $section,

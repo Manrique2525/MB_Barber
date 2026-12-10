@@ -227,6 +227,16 @@ export default function AppLayout({ children }: PropsWithChildren) {
             label: 'Operación',
             items: [
                 {
+                    label: 'Control de citas',
+                    href: `${base}/control-citas`,
+                    icon: 'control',
+                    anyPermissions: [
+                        'appointments.view',
+                        'appointments.view_own',
+                        'appointments.view_all_barbers',
+                    ],
+                },
+                {
                     label: 'Atención de citas',
                     href: `${base}/atencion-citas`,
                     icon: 'availability',

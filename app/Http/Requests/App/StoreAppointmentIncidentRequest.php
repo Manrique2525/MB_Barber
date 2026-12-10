@@ -46,7 +46,7 @@ final class StoreAppointmentIncidentRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator): void {
-            if ($validator->errors()->isNotEmpty()) {
+            if ($validator->errors()->has('appointment')) {
                 return;
             }
 

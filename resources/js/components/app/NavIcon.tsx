@@ -9,6 +9,7 @@ export type NavIconName =
     | 'commissions'
     | 'loyalty'
     | 'availability'
+    | 'control'
     | 'audit'
     | 'settings'
     | 'booking';
@@ -77,6 +78,15 @@ const paths: Record<NavIconName, ReactNode> = {
             <circle cx="10" cy="10" r="6.5" />
             <path d="M10 6.5V10l2.5 1.5" />
             <path d="M15 15.5 18.5 19" />
+        </>
+    ),
+    control: (
+        <>
+            <rect x="3" y="4" width="14" height="12" rx="2" />
+            <path d="M7 2.5v3" />
+            <path d="M13 2.5v3" />
+            <path d="M3 8h14" />
+            <path d="m7 12 1.5 1.5L13 9" />
         </>
     ),
     audit: (

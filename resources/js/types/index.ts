@@ -1991,3 +1991,34 @@ export interface AppointmentCareProps {
 export interface AppointmentCarePageProps extends SharedProps {
     care: AppointmentCareProps;
 }
+
+export interface AppointmentControlContextLink {
+    key: string;
+    label: string;
+    description: string;
+    href: string;
+}
+
+export interface AppointmentControlCenterProps {
+    available: boolean;
+    generated_at: { date: string; time: string };
+    date: string;
+    timezone: string;
+    scope: 'tenant' | 'own_barber';
+    filters: AppointmentCareFilters;
+    options: AppointmentCareOptions;
+    summary: AppointmentCareSummary[];
+    items: Paginated<AppointmentCareItem>;
+    activity_summary: OperationalActivitySummary[];
+    live: OperationalActivityLive;
+    workload: OperationalActivityWorkload;
+    incidents: OperationalActivityIncidents;
+    timeline: OperationalActivityTimelineEntry[];
+    unavailable: AppointmentCareUnavailable[];
+    notice: string;
+    context_links: AppointmentControlContextLink[];
+}
+
+export interface AppointmentControlCenterPageProps extends SharedProps {
+    control: AppointmentControlCenterProps;
+}

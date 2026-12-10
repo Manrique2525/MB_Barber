@@ -508,15 +508,15 @@ final class OperationalActivityTest extends TestCase
         $barbers = $this->workloadByName($activity['workload']['by_barber']);
         $branches = $this->workloadByName($activity['workload']['by_branch']);
 
-        $this->assertSame(['Luis', 'Ana'], array_keys($barbers));
-        $this->assertSame(4, $barbers['Luis']['appointment_count']);
-        $this->assertSame(3, $barbers['Luis']['active_count']);
-        $this->assertSame(2, $barbers['Luis']['attention_count']);
-        $this->assertSame(90, $barbers['Luis']['booked_minutes']);
-        $this->assertSame(3, $barbers['Ana']['appointment_count']);
-        $this->assertSame(1, $barbers['Ana']['active_count']);
-        $this->assertSame(0, $barbers['Ana']['attention_count']);
-        $this->assertSame(60, $barbers['Ana']['booked_minutes']);
+        $this->assertSame(['Luis Pérez', 'Ana Pérez'], array_keys($barbers));
+        $this->assertSame(4, $barbers['Luis Pérez']['appointment_count']);
+        $this->assertSame(3, $barbers['Luis Pérez']['active_count']);
+        $this->assertSame(2, $barbers['Luis Pérez']['attention_count']);
+        $this->assertSame(90, $barbers['Luis Pérez']['booked_minutes']);
+        $this->assertSame(3, $barbers['Ana Pérez']['appointment_count']);
+        $this->assertSame(1, $barbers['Ana Pérez']['active_count']);
+        $this->assertSame(0, $barbers['Ana Pérez']['attention_count']);
+        $this->assertSame(60, $barbers['Ana Pérez']['booked_minutes']);
 
         $this->assertSame(['Norte', 'Sur'], array_keys($branches));
         $this->assertSame(4, $branches['Norte']['appointment_count']);
@@ -528,7 +528,7 @@ final class OperationalActivityTest extends TestCase
         $this->assertSame(0, $branches['Sur']['attention_count']);
         $this->assertSame(60, $branches['Sur']['booked_minutes']);
 
-        $this->assertStringContainsString('barber='.$luis->public_id, $barbers['Luis']['href']);
+        $this->assertStringContainsString('barber='.$luis->public_id, $barbers['Luis Pérez']['href']);
         $this->assertStringContainsString('branch='.$north->public_id, $branches['Norte']['href']);
         $this->assertSame(
             $activity['summary'][0]['count'],
@@ -559,15 +559,15 @@ final class OperationalActivityTest extends TestCase
         );
 
         $all = $this->activity($this->open($owner, $tenant));
-        $this->assertSame(['Ana', 'Luis'], array_keys($this->workloadByName($all['workload']['by_barber'])));
+        $this->assertSame(['Ana Pérez', 'Luis Pérez'], array_keys($this->workloadByName($all['workload']['by_barber'])));
         $this->assertSame(['Norte', 'Sur'], array_keys($this->workloadByName($all['workload']['by_branch'])));
 
         $byBranch = $this->activity($this->open($owner, $tenant, ['branch' => $north->public_id]));
         $this->assertSame(['Norte'], array_keys($this->workloadByName($byBranch['workload']['by_branch'])));
-        $this->assertSame(['Luis'], array_keys($this->workloadByName($byBranch['workload']['by_barber'])));
+        $this->assertSame(['Luis Pérez'], array_keys($this->workloadByName($byBranch['workload']['by_barber'])));
 
         $byBarber = $this->activity($this->open($owner, $tenant, ['barber' => $ana->public_id]));
-        $this->assertSame(['Ana'], array_keys($this->workloadByName($byBarber['workload']['by_barber'])));
+        $this->assertSame(['Ana Pérez'], array_keys($this->workloadByName($byBarber['workload']['by_barber'])));
         $this->assertSame(['Sur'], array_keys($this->workloadByName($byBarber['workload']['by_branch'])));
     }
 
@@ -597,7 +597,7 @@ final class OperationalActivityTest extends TestCase
 
         $barberActivity = $this->activity($this->open($barberUser, $tenant));
         $this->assertSame('own_barber', $barberActivity['scope']);
-        $this->assertSame(['Propio'], array_keys($this->workloadByName($barberActivity['workload']['by_barber'])));
+        $this->assertSame(['Propio Pérez'], array_keys($this->workloadByName($barberActivity['workload']['by_barber'])));
         $this->assertNull($barberActivity['workload']['by_barber'][0]['href']);
         $this->assertNull($barberActivity['workload']['by_branch'][0]['href']);
     }
